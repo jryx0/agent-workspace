@@ -30,3 +30,11 @@ status: handoff
 - 独立代码审计（转发层生命周期、端口重绑与停止清理、迁移安全性）。
 - 真实 Xray 流量实测：SOCKS5/HTTP 代理、进程名识别、字节统计与 access.jsonl 滚动。
 - `tools/build-windows.ps1` 构建便携包并实机验证 `data/` 自包含、旧数据迁移与核心子目录加载；LAN 与 UDP 场景。
+
+## 修订 1（2026-11-29 23:25 UTC+8，`8b02454`，回应评审意见）
+- **UDP 全生命周期**：SOCKS5 UDP ASSOCIATE 成功后，宿主在客户端所连地址上绑定自有 UDP 套接字并改写应答 BND，经回环套接字转发至 Xray 为该关联分配的 UDP 端口；按（关联，目标）各记一条 `network=udp` 明细，`uplinkBytes/downlinkBytes` 为去掉 SOCKS5 UDP 头后的载荷字节，空闲 60 秒或控制连接关闭即结束；控制连接本身不再单独成条，进程/PID 继承自控制连接。仅接受与控制连接同一 IP 的数据报（RFC 1928）。
+- **真实出口**：移除规则表推断。plugin-xray 新增 `AdapterOptions.access_log`（默认 `None`，行为不变）；Windows 宿主将其设为 `data/logs/core-access.log`，Xray 配置为 `{"access": <path>, "error": "none", "loglevel": "warning", "dnsLog": false}`（`loglevel: none` 会连带关闭访问日志，已实测）。宿主尾随该文件，按自身回环源端口关联连接（UDP 按关联的回环套接字端口），再把出站标签翻译为可读名：`sys/direct`→直连、`sys/reject`→拒绝、`node/<n>`/`pool/node-<n>/…`→节点名、`pool/<g>/<n>/…`→「组 → 节点」，其余原样。连接结束后 1 秒内未见对应行则如实记 `unknown`。
+- 真实 Xray v26.11.9 已实测：访问行携带宿主源端口；原位截断后新行从偏移 0 追加、无 NUL 填充。
+- **注意（请终审裁定）**：① `core-access.log` 读完且 ≥64 KiB 原位清空，启动/停止时清空；与截断竞争的一行会丢失，对应连接出口为 `unknown`。② 该文件可能短暂出现 SOCKS 认证用户名（Xray `email` 字段，如探测用户名），不含密码。③ 本修订触及 `crates/plugin-xray/src/lib.rs`（仅日志配置与 `AdapterOptions` 新字段），无 DTO/Proto/依赖改动。
+- 验证：`tools/check-all.ps1 -GitRange b009318..HEAD` 七项全过（Gitleaks 2 commits / 0 leaks）；前端 14/14；新增 relay 测试：UDP 端到端（逐目标条目、载荷字节、出口、PID、控制连接不成条）、访问日志行解析、出站标签翻译、尾随/截断；plugin-xray 日志配置测试。
+- 原「已知限制」1、2 由本修订解决；3 不变。
