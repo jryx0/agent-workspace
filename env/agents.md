@@ -1,6 +1,6 @@
 # Agent & Account Registry
 
-> 仅保存当前登记。命名、凭据与启用规则见 `[spec/accounts.md#S3.8]`；署名见 `global/rules.md#S3.1c`。历史时间线及旧名映射见 `memory/archive/2026-12-01-agents-before-context-cleanup.md`，不自动加载。
+> 仅保存当前登记。命名、凭据与启用规则见 `[spec/accounts.md#S3.8]`；署名见 `global/rules.md#S3.1c`。历史时间线及旧名映射见 `memory/archive/2026-11-agents-history.md`，不自动加载。
 
 ## Agent Names
 

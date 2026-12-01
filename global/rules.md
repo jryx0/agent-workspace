@@ -1,4 +1,4 @@
-# Multi-Device Multi-Agent Collaboration Rules (v3.0.3, 2026-12-01)
+# Multi-Device Multi-Agent Collaboration Rules (v3.0.4, 2026-12-01)
 
 > 适用范围：跨设备（Windows / Linux / Android-Termux / 移动只读端）多 Agent 协同。
 > 唯一权威原件：`~/.agent-shared/global/rules.md` 及其分卷 `global/spec/*.md`（详见 `[spec/governance.md#S9]`）。

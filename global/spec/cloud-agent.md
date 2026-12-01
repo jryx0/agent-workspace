@@ -1,4 +1,4 @@
-> **Source**: `global/rules.md` spec volume (v3.0.3, synced with `rules.md`)
+> **Source**: `global/rules.md` spec volume (v3.0.4, synced with `rules.md`)
 > **Section**: `S10` (`S10.1`-`S10.7`)
 > **Trigger**: 云端 Gemini 读写 Drive 批次、终端接力推 Git、Git -> Drive 回写或核验闭环时
 > **Authority**: 与 `rules.md` 同等效力，受 `R4` 保护；修订见 `[spec/governance.md#S9]`。
@@ -10,17 +10,19 @@
 ### S10.1 Identity, Mapping & Ownership
 - 云端 Gemini 无本地 Shell、Git 客户端或 Colab 启动/执行工具；只能使用已授权的 Drive。设备、账号三段式及 Agent 名先登记于 `memory/devices/_devices.md` 与 `env/agents.md` 并通过启用验收，才可写批次（`[spec/accounts.md#S3.8]`）。
 - `<drive-root>/` 对应 `~/.agent-shared/` 根目录，**不是**其中的 `global/`；故规则入口为 `<drive-root>/global/rules.md`，本卷为 `<drive-root>/global/spec/cloud-agent.md`。Drive 根实例在设备表登记；映射文件读不到时按 `S0.1b` 停写，不自建原件。
-- 唯一云端可写区是 `<drive-root>/cloud-inbox/`，`.view-sync.txt` 由终端发布，二者不入 Git。Drive 挂载必须独立于共享仓与项目仓。设备表中以 `cloud-relay=yes`、`drive-mount`、允许回写路径清单、验收状态登记接力能力，可有多台。
+- 唯一云端可写区是 `<drive-root>/cloud-inbox/`，`.view-sync.txt` 由终端接力或人类授权的 Colab 发布（`S10.5`），二者不入 Git。Drive 挂载必须独立于共享仓与项目仓。设备表中以 `cloud-relay=yes`、`drive-mount`、允许回写路径清单、验收状态登记接力能力，可有多台。
 - 每个 Drive 根同一时刻仅有**一个人类指定的活跃接力会话**处理批次或回写；换机先停原会话、核实未完成操作并等待同步。`CLAIM` 与 15 秒观察窗口不是分布式锁，`git.lock` 也只保护同机 Git。未确认排他执行不得落地。
 - 首次启用先验收 Drive 权限、独立目录、允许清单、首次回写、Gemini 只读自检与指针注入；身份登记不授予认领任务、部署、本地命令或规范修改权限。
 
 ### S10.2 Compact View Header
-`.view-sync.txt` 是终端生成的 UTF-8 状态快照，状态头在前、文件清单在后；不复制规范、历史时间线、凭据或锁文件内容。字段契约如下（占位值必须替换为实测值）：
+`.view-sync.txt` 是发布方生成的 UTF-8（无 BOM、LF）状态快照：第 1 行为单行状态行，其后为 YAML 状态头，文件清单在末尾；不复制规范、历史时间线、凭据或锁文件内容。字段契约如下（占位值必须替换为实测值）：
 
 ```yaml
+# view-sync commit=<40 位 commit> time=<ISO-8601，含 +08:00> by=<terminal|colab> state=<ready|updating|blocked>
 state: ready
 HEAD: <完整 origin/main commit>
 sync_time: <ISO-8601 时间，含 UTC+08:00>
+by: <terminal|colab>
 rules_version: <实际规范版本>
 compact_lock: clear
 suspended:
@@ -34,6 +36,8 @@ files:
     sha256: <发布内容的 SHA-256>
 ```
 
+- 状态行以 `# view-sync ` 开头，字段为空格分隔的 `key=value`，顺序固定为 `commit` / `time` / `by` / `state`，值不含空格，且必须与 YAML 的 `HEAD` / `sync_time` / `by` / `state` 逐值一致；不一致或缺字段按 `state=blocked` 处理。云端可只读第 1 行做预检，`ready` 前仍按本节校验完整头。
+- `files` 列出本次发布的全部文件：`path` 为相对 `<drive-root>/` 的 POSIX 路径（`/` 分隔，无 `./`、绝对路径或 `..`），按 `path` 字节序升序、不重复；`sha256` 为 64 位小写十六进制。`.view-sync.txt` 自身和 `cloud-inbox/` 不入清单。终端与 Colab 必须按同一格式生成。
 - `state` 仅 `ready` / `updating` / `blocked`；`compact_lock` 仅 `clear` / `locked` / `unknown`。锁状态由本机发布前实时检查 `.compact-lock` **是否存在**得出，非 Git 文件；`clear` 仅代表 `sync_time` 当时无锁，不是云端实时锁保证。
 - `suspended` 只含活跃挂起防撞键与计数，不能解释成解挂授权；无法解析或与源文件 hash/计数不符即阻断发布。身份表、规范与相关记忆均须在允许清单中且可读取，核心文件缺失不能靠摘要替代。
 - 此头支持**单文件快速预检**，不替代首次读取 `rules.md`、本卷和身份登记；任务上下文仍按 `S3.1d` 按需加载。同一会话只在版本/commit 变化时重载规则；切任务只补相关项目记忆及最近 1 份 handoff，不加载归档或扫描全部批次。
@@ -64,6 +68,7 @@ files:
 2. 现有状态头的 HEAD 必须等于或是候选 commit 的祖先（`git merge-base --is-ancestor <view-HEAD> <candidate>`）；未知、分叉或旧视图无法识别先停，首次初始化由人类确认。与云端确认无正在编写的批次，再写 `state=updating` 并确认云端可见；不能仅依赖 Drive 同步顺序。
 3. 按批准的路径清单单向复制候选 commit 中的文件到 Drive 视图，逐文件审核可出仓性。排除 `config/`、`tmp/`、`.git/`、`cloud-inbox/`、本机锁/日志、项目源码及敏感内容，不同步未追踪文件。不传播删除，不用镜像删除参数；被移除的路径从新清单排除，云端忽略残留旧副本。
 4. 核对远端可见文件/hash、再次检查本机 `.compact-lock`、按同一 commit 解析 `suspended.md` 紧凑状态，最后发布 `S10.2` 完整状态头。发布中断、锁出现或无法确认 Drive 可见性时保持 `updating`/`blocked`，不得标 `ready`。本地落盘不等于 Drive 同步完成。
+5. **Colab 回写（仅人类执行）**：人类可在本人 Google 账号中运行经审核的 Colab 笔记本，从 Gitee 只读全新克隆已发布的 `origin/main`，按步骤 2-4 发布；状态行与头写 `by=colab` / `by: colab`，`publisher` 写 `human@colab~<account>#<run-id>`。该运行视为该 Drive 根的唯一活跃会话，与终端接力互斥；笔记本及凭据不放入 Drive 视图或 Git，凭据只存 Colab Secrets 且仅限只读。禁止 commit、push、读写 `cloud-inbox/`，也禁止删除或将 Drive 文件移入回收站（`R3`）。Colab 无法检查终端本机 `.compact-lock`：仅当执行人当场确认各终端都没有在压缩或接力时，才可写 `compact_lock: clear`，否则写 `unknown`，云端据此只读。Gemini 不得启动或代跑该笔记本（`S10.1`）。
 
 ### S10.6 Stage 4: Cloud Verify & Close
 - 云端收到接力提示后，只读核验最新回执、状态头、HEAD、版本与本批文件 hash；`applied` 回执和已发布新视图均确认才宣告四阶段闭环。项目批次另核对项目分支 commit，不能以共享仓视图替代项目验证。

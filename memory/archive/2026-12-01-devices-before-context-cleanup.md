@@ -18,3 +18,13 @@ gemini-cloud | cloud | g | c | 否 | 不可挂载 | g 代表 Gemini 云端设备
 # `~/.agent-docs` 本期**不启用实时同步工具**；跨设备对齐走**飞书拉取式**——飞书多维表格为唯一权威索引（查表）、飞书云空间按需下载，**飞书为唯一同步载体**；
 # 原件仅存本地 `~/.agent-docs`，云端（飞书/网盘/NAS）均为副本；百度网盘只承担「对外交付」，**异地冷备由 NAS 自带云同步工具独占**；
 # 与 `global/spec/layout.md` 二-3「第三方同步工具／多设备实时一致」的字面差异，按人类裁决登记为受控例外，分卷措辞修订须人类单独批准（见 `handoff/2026-11-13-zhn-docs-kb裁决落地v0.8.0-zhn-tbxg2iah-win.md` 第二节）。
+
+## Removed from _devices.md in v3.0.4 (2026-12-01)
+
+> 以下段落已被 `[spec/layout.md#S2.3]` 指针替代；现行本机例外改记于 `memory/devices/zhn-tbxg2iah-win.md`。
+
+## Document Sync Decision
+
+- 现行本机文档方案仍是人类 2026-11-13 裁定的受控例外：飞书索引与按需拉取，不以网盘反向覆盖本地原件。它与 S10 的规范视图是两个独立通道。
+- 对外交付副本走百度网盘；NAS 自带云同步独占冷备，不新增 Agent 直连备份任务。
+- 历史方案及原始裁定归档于 `memory/archive/2026-12-01-devices-before-context-cleanup.md`；不得再执行旧 WPS 同步方案。
