@@ -1,8 +1,8 @@
-# Multi-Device Multi-Agent Collaboration Rules (v3.0.1, 2026-11-26)
+# Multi-Device Multi-Agent Collaboration Rules (v3.0.2, 2026-12-01)
 
 > 适用范围：跨设备（Windows / Linux / Android-Termux / 移动只读端）多 Agent 协同。
 > 唯一权威原件：`~/.agent-shared/global/rules.md` 及其分卷 `global/spec/*.md`（详见 `[spec/governance.md#S9]`）。
-> 变更历史：`memory/archive/2026-11-rules-v3.0-changelog.md` 与 `memory/archive/rules-changelog.md`。
+> 变更历史：`memory/archive/2026-12-rules-v3.0-changelog.md`、`memory/archive/2026-11-rules-v3.0-changelog.md` 与 `memory/archive/rules-changelog.md`。
 
 ---
 
@@ -47,6 +47,7 @@
 | 新增项目登记、无 Git 仓/非 `~/source` 项目边界 | 共享仓不同步项目代码；无仓项目禁建占位目录 | `[spec/projects.md#S7]` |
 | 跨项目通用编码与交付底线（编码/行尾/实测/锁文件/契约） | UTF-8 无 BOM+LF；禁目测过关；锁文件同步；契约先审 | `[spec/projects.md#S7.2]` |
 | 规范修订、裁决机制、编号映射与 `rules-lint.sh` 校验 | 仅仓库所有者批准修订；提交前须过 lint | `[spec/governance.md#S9]` |
+| 云端 Agent 经 Drive 交接、终端接力推 Git 与 Git -> Drive 回写 | 云端只新建收件箱批次；终端先拉 Git 再审核应用；`R1-R5` 不豁免 | `[spec/cloud-agent.md#S5.4]` |
 
 ### S0.5 Self-Check Discipline
 - **S0.5a** T2 会话在任何写文件、改配置、装依赖、Git 写操作之前，第一个输出必须包含紧凑自检简报（见 `S8.4`）；简报后即可继续，不必等人类确认。
@@ -176,7 +177,7 @@
 - **S8.2 拉取最新共享仓**：若 `startup-check.sh` 显示共享仓工作区干净且无 `.compact-lock`，执行 `git -C ~/.agent-shared pull --rebase origin main`；有他人未提交改动则跳过 pull 并上报人类。
 - **S8.3 按需加载上下文**：按 `S3.1d` 读取 `memory/suspended.md`、`memory/org.md` 最近 200 行、目标项目记忆与最新 1 份 handoff 摘要；涉及 `S0.4` 场景前读对应 `global/spec/*.md` 全文。
 - **S8.4 输出紧凑自检简报（首条输出，3-6 行）**：动手写任何文件/改配置/装依赖前，首条回复必须输出：
-  `Tier: T2 (<依据>) | Rules: v3.0 | Identity: <agent>@<device>~<account>`
+  `Tier: T2 (<依据>) | Rules: <实际版本> | Identity: <agent>@<device>~<account>`
   `Sync/Lock: <clean|dirty|locked> | Tools: <check结论> | Suspended: <当前项目/全局挂起数与ID>`
   `Claim/Handoff: <认领状态 + 已读handoff> | Alerts: <异常项或none>`
   （新设备/新账号/新 Agent 首次接入须在同条输出按 `[spec/accounts.md#S3.8]` 提示人类定名账号标识并询问是否虚机。）

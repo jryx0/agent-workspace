@@ -6,6 +6,7 @@ workbuddy | zhn-tbxg2iah-win | 通用助手；规范执行与初始化
 trae | zhn-tbxg2iah-win | 通用助手；当前会话实际执行者，负责规范执行、项目开发与交接（原误署 workbuddy，自 2026-11-04 17:20 起改用本名）
 copilot | zhn-tbxg2iah-win | Copilot SDK in VS Code；负责规范执行、项目开发与交接
 antigravity | zhn-tbxg2iah-win | Antigravity Agent；负责规范执行、架构设计、项目开发与交接（2026-11-25 人类确认登记；按 S3.8g 跨软件不共用登录态/连接器授权）
+gemini | gemini-cloud | 云端 Gemini；仅按 S5.4 新建 Drive 交接批次，待启用
 
 ---
 
@@ -15,6 +16,7 @@ antigravity | zhn-tbxg2iah-win | Antigravity Agent；负责规范执行、架构
 # 防撞键仍是「项目 + 任务ID」，账号只用于定责，不进入防撞键。
 | 账号标识 | 平台/版本 | 主体 | 关联agent名 | 设备 | 注入状态 | 凭证边界 | 状态/启用日期 |
 |---|---|---|---|---|---|---|---|
+| **zhn-g-c** | Gemini Cloud | zhn | gemini | gemini-cloud（简标 `g`，OS 段 `c`） | 待人类在 Gemini 自定义指令或 Gem 配置规范指针及 `R1-R5` 并验收 | 不与终端共用登录态、凭据或连接器授权（`S3.8g`） | 已登记，待配置与验收；未启用 |
 | **zhn-x-w**（正式标识，人类 12:24 定名；旧 `zhn-x`／`personal`） | WorkBuddy 个人版（`user-28f31f12…-personal`，含 SOUL/IDENTITY/USER/MEMORY） | 同一使用者／信任域（人类 11:44 裁定与 `zhn3b-x-w` 同主体） | workbuddy, trae, copilot, antigravity | zhn-tbxg2iah-win（简标 `x`／OS 段 `w`） | L1 模板已升 **v3.0（991 字符，见 `env/execution-enforcement.md#L1`）**；**待人类在各平台 UI 粘贴并按 L3 验收** | `~/.agent-shared/config/` 设备级一份，WorkBuddy 两账号共用（`S3.8g`）；其他独立 Agent 软件（trae/copilot/antigravity）不跨软件复制登录态或连接器授权 | 已启用 2026-11-04 |
 | **zhn3b-x-w**（正式标识，人类 12:24 定名；旧 `zhn-3b-x`／`zhn-3b`／`corp`） | WorkBuddy 企业／团队版（`user-a817c1b8…-g3ycua53lwqo`，11-12 11:12 平台自动生成空白身份模板 5 件，无 MEMORY.md）；标识仅为本表定责标签，非企业名／独立法人 | 同一使用者／信任域（与 `zhn-x-w` 同主体；非独立法人主体，人类 11:44 裁定） | workbuddy, trae（沿用同一 agent 名，靠定责键 `agent名@设备名` 前缀区分） | zhn-tbxg2iah-win（简标 `x`／OS 段 `w`） | **历史已验证（v2.0）**；L1 模板已升 **v3.0（991 字符）**，**待人类在 UI 粘贴并按 L3 验收** | 与 `zhn-x-w` 共用 `~/.agent-shared/config/` 设备级一份，**不单独分发**；连接器授权机器级共享**已接受**（人类 11:44 裁决） | **已启用 2026-11-12 11:44**：可用于署名／任务认领；tmp／worktree／端口按 `~zhn3b-x-w` 细分、venv 仍共用；**部署授权仍须人类当次点名并写明 `~zhn3b-x-w`（`S3.8h`），不因启用自动获得** |
 

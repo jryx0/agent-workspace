@@ -39,9 +39,9 @@ extract_refs() {
 # 辅助：计算标准输入的 Unicode 字符数（优先 python3/python，兜底 awk）
 count_chars() {
   if command -v python3 >/dev/null 2>&1; then
-    python3 -c 'import sys; print(len(sys.stdin.read()))'
+    python3 -X utf8 -c 'import sys; print(len(sys.stdin.read()))'
   elif command -v python >/dev/null 2>&1; then
-    python -c 'import sys; print(len(sys.stdin.read()))'
+    python -X utf8 -c 'import sys; print(len(sys.stdin.read()))'
   else
     LC_ALL=C.UTF-8 wc -m | tr -d ' '
   fi
@@ -121,7 +121,7 @@ check_ascii_numbering() {
   local content="$2"
   local hits=""
   if [ -n "$PY_BIN" ]; then
-    hits="$(printf '%s\n' "$content" | "$PY_BIN" -c '
+    hits="$(printf '%s\n' "$content" | "$PY_BIN" -X utf8 -c '
 import re, sys
 pat = re.compile(r"[\u2460-\u2469\u3007]|(?:^|[\s#])[\u4e00\u4e8c\u4e09\u56db\u4e94\u516d\u4e03\u516b\u4e5d\u5341]\u3001|\u7b2c[\u4e00\u4e8c\u4e09\u56db\u4e94\u516d\u4e03\u516b\u4e5d\u53410-9]+\u8282|\u00a7[\u4e00\u4e8c\u4e09\u56db\u4e94\u516d\u4e03\u516b\u4e5d\u5341]")
 for i, line in enumerate(sys.stdin, 1):

@@ -2,6 +2,8 @@
 # clone 后首先复制为仓库根目录 .gitignore 生效
 config/
 tmp/
+/cloud-inbox/
+/.view-sync.txt
 *venv*/
 node_modules/
 .env
