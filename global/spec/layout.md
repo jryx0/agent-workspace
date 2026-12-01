@@ -19,7 +19,7 @@
 - PowerShell 中 `~/` 等价 `$HOME`；移动端不落本地工作区，只读边界见 `[spec/toolchain.md#S4.3]`。
 
 ### S2.0b Device Naming
-- 格式：`<hostname>-<os>`，**全小写**，无空格与非 ASCII 字符；`os` 枚举：`win` / `linux` / `macos` / `android` / `termux` / `harmony` / `ios`，对应账号 OS 段（`[spec/accounts.md#S3.8b]`）：`win→w`、`linux→l`、`macos→m`、`android/termux→a`、`harmony→h`、`ios→i`；WSL 沿用宿主 `win` 设备、OS 段取 `wl`。已登记设备名不改；重名追加序号。
+- 格式：`<hostname>-<os>`，**全小写**，无空格与非 ASCII 字符；`os` 枚举：`win` / `linux` / `macos` / `android` / `termux` / `harmony` / `ios` / `cloud`，对应账号 OS 段（`[spec/accounts.md#S3.8b]`）：`win→w`、`linux→l`、`macos→m`、`android/termux→a`、`harmony→h`、`ios→i`、`cloud→c`；WSL 沿用宿主 `win` 设备、OS 段取 `wl`。已登记设备名不改；重名追加序号。
 - 用于三处：`memory/devices/<device>.md`、handoff 后缀（`S3.4a`）、署名 `@<device>`（`S3.1c`）。
 - **设备总登记表** `memory/devices/_devices.md` 字段：`设备名 | os | 设备简标 | OS段 | 是否主设备 | nas 挂载能力 | 备注`。**新设备先登记，后使用**。
 
@@ -30,7 +30,7 @@
 ~/.agent-shared/
 ├── global/
 │   ├── rules.md                     # 常驻总规范 (v3.0)
-│   └── spec/                        # 按需分卷 (S2/S3.2/S3.6/S3.7/S3.8/S4/S5.2/S6/S7/S9)
+│   └── spec/                        # 按需分卷 (S2/S3.2/S3.6/S3.7/S3.8/S4/S5.2/S6/S7/S9/S10)
 ├── memory/                          # 长期记忆
 │   ├── suspended.md                 # 全项目挂起任务唯一权威状态表 (S3.4b)
 │   ├── org.md                       # 组织级记忆 (append-only)

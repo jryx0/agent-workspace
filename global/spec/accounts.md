@@ -8,7 +8,7 @@
 - **S3.8a 账号定位（定责标签，不进防撞键）**：账号标识仅作权限域与定责标签；任务防撞键始终是 **`项目 + 任务ID`**（`S3.5c`），不得因切换账号重复认领或无视 `memory/suspended.md`。
 - **S3.8b 三段式命名与登记**：
   - 格式：`<账号主体>-<设备简标>-<OS段>`，段间用 `-`，**段内禁止出现 `-`**（例如 `zhn-x-w`、`zhn3b-x-w`）。
-  - OS 字母表：`w`=Windows、`l`=Linux、`i`=iOS/iPadOS、`a`=Android、`m`=macOS、`h`=HarmonyOS、`wl`=WSL、`c`=Cloud（无本地终端的托管运行环境；见 `[spec/cloud-agent.md#S5.4]`）、`o`=其他。
+  - OS 字母表：`w`=Windows、`l`=Linux、`i`=iOS/iPadOS、`a`=Android、`m`=macOS、`h`=HarmonyOS、`wl`=WSL、`c`=Cloud（无本地终端的托管运行环境；见 `[spec/cloud-agent.md#S10]`）、`o`=其他。
   - 所有标识由人类指定并登记于 `env/agents.md`（设备简标先登记于 `memory/devices/_devices.md`）；未登记标识不得用于署名、认领或部署。
   - **首次接入即提示**：新设备/新账号/新 Agent 首次接入时，首条输出必须提示人类按三段式定名、给出候选串，并询问「是否为虚机」；人类确认前禁自取或从目录名推断。
   - **虚机独立设备**：虚机不沿用宿主设备简标，须在 `_devices.md` 单独登记并分配独立简标，OS 段加 `v` 前缀（如 `vw`）；**`v` 前缀仅由人类声明，Agent 不得自动探测**。虚机与宿主凭据完全隔离，禁止从宿主复制 `config/`。

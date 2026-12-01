@@ -1,16 +1,20 @@
-# 设备总登记表（规范 二-0.5）
-# 格式：设备名 | os | 设备简标 | OS段 | 是否主设备 | nas 挂载能力 | 备注
-# 新设备接入时先登记，后使用。主设备负责月度记忆压缩（规范 三-2）。
-# 设备简标与 OS段 是三段式账号标识第二、三段的权威来源（v2.4 三-8 ②），均由人类指定；
-# OS 段字母表以 global/spec/accounts.md 的 S3.8b 为准。
-# 虚机＝v+OS字母（如 vw=Windows虚机，1-3位），v 仅由人类声明、agent 不得自行探测。
-# 【接入即提示】新设备/新账号/新 agent 首次接入，agent 第一个输出提示人类按三段式生成账号标识并询问是否虚机（三-8 ②-补1）。
-# 【虚机独立设备】虚机须单独登记本表、分配独立设备简标（不与宿主共用），凭据边界与宿主分开，config/ 由人类按六节单独分发。
-设备名 | os | 设备简标 | OS段 | 是否主设备 | nas 挂载能力 | 备注
-zhn-tbxg2iah-win | win | x | w | 是（暂定，后续会改） | 已挂载 Z:\（22T，2026-11-04 验证） | 首台接入设备；文档同步工具=WPS网盘企业版（共享文件夹单独同步 agent-docs）；百度网盘冷备走 NAS 自带云同步工具，不用 rclone
-gemini-cloud | cloud | g | c | 否 | 不可挂载 | g 代表 Gemini 云端设备；Drive 根：agent-workspace/global；接力设备待人类登记与指定（S5.4）
+# Device Registry (S2.0b / S3.8b)
 
-# 【更正 2026-11-13 16:55 UTC+8｜workbuddy@zhn-tbxg2iah-win~zhn-x-w】上表备注中「文档同步工具=WPS网盘企业版（共享文件夹单独同步 agent-docs）」为 11-04 已废弃方案的过时记录，按三-2 append-only **不改原文**，以本行为准：
-# `~/.agent-docs` 本期**不启用实时同步工具**；跨设备对齐走**飞书拉取式**——飞书多维表格为唯一权威索引（查表）、飞书云空间按需下载，**飞书为唯一同步载体**；
-# 原件仅存本地 `~/.agent-docs`，云端（飞书/网盘/NAS）均为副本；百度网盘只承担「对外交付」，**异地冷备由 NAS 自带云同步工具独占**；
-# 与 `global/spec/layout.md` 二-3「第三方同步工具／多设备实时一致」的字面差异，按人类裁决登记为受控例外，分卷措辞修订须人类单独批准（见 `handoff/2026-11-13-zhn-docs-kb裁决落地v0.8.0-zhn-tbxg2iah-win.md` 第二节）。
+> 设备与简标由人类指定，先登记后使用。OS 段字母表见 `[spec/accounts.md#S3.8b]`；虚机须人类声明且独立登记。
+
+| 设备名 | os | 设备简标 | OS 段 | 主设备 | NAS 能力 | 当前备注 |
+|---|---|---|---|---|---|---|
+| zhn-tbxg2iah-win | win | x | w | 是（暂定） | 已挂载 Z: | 文档原件在 ~/.agent-docs；本期用飞书拉取式对齐，不启用实时同步。cloud-relay=no；Drive 未配置 |
+| gemini-cloud | cloud | g | c | 否 | 不可挂载 | g=Gemini；Drive 根=agent-workspace/global；账号 zhn-g-c 待验收；不承担本机接力 |
+
+## Cloud Relay Registration
+
+接力设备不固定，可登记多台；在设备备注中记录 `cloud-relay=yes`、独立 `drive-mount`、允许回写路径清单及验收状态。同一 Drive 根只允许一个经人类指定的活跃会话，按 `[spec/cloud-agent.md#S10.1]` 交接。
+
+当前：无已验收的 cloud-relay；无独立 Drive 挂载。此状态不得解释为云端已启用。
+
+## Document Sync Decision
+
+- 现行本机文档方案仍是人类 2026-11-13 裁定的受控例外：飞书索引与按需拉取，不以网盘反向覆盖本地原件。它与 S10 的规范视图是两个独立通道。
+- 对外交付副本走百度网盘；NAS 自带云同步独占冷备，不新增 Agent 直连备份任务。
+- 历史方案及原始裁定归档于 `memory/archive/2026-12-01-devices-before-context-cleanup.md`；不得再执行旧 WPS 同步方案。

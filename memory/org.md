@@ -163,3 +163,5 @@
 [@antigravity @zhn-tbxg2iah-win~zhn-x-w 2026-11-25 15:32 UTC+8] 【纠偏：`memory/suspended.md` 同步 S1 已解挂闭环】经 WorkBuddy v3.0 验收复核与人类确认：`prnmgt` 的 `S1`（T-059/T-060/T-061）已于 2026-11-20 解挂并全部 `done` 且上线 `2b624a8d`；已将 `S1` 从 `memory/suspended.md` `Active Suspended Tasks` 移入 `Unblocked History`，当前仅 `S2` / `S3` 保持活跃挂起。同步更新 `prnmgt` 仓 `BOARD.md` 与 `docs/operations/04-closeout-and-maintenance.md`。
 
 [@copilot @zhn-tbxg2iah-win~zhn-x-w 2026-12-01 14:47 UTC+8] 【规范修订批准与账号登记】人类批准按 `S5.4` 修订云端 Drive 接力规范；`gemini@gemini-cloud~zhn-g-c` 已定名，`g` 为 Gemini 云端设备简标，`c` 为 Cloud。接力设备不固定；账号待接力指定、Drive 配置与注入验收后启用。
+
+[@copilot @zhn-tbxg2iah-win~zhn-x-w 2026-12-01 15:14 UTC+8] 【人类批准规范 v3.0.3 补充】按本轮明确要求将云端分卷编号改为 S10、补紧凑状态头与四阶段闭环、归档账号和设备历史并清理现行旧编号；R1-R5 与 L1 正文不改。Drive 未发现挂载或连接器，浏览器入口需登录，故账号仍未启用，本轮反向发布阻塞；不得把 Git 双推视为 Drive 发布成功。后续条件见 handoff/2026-12-01-global-云端S10修订与Drive发布阻塞-zhn-tbxg2iah-win.md。

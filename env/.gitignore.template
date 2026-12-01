@@ -1,7 +1,9 @@
-# 密钥防泄漏强制模板（v1.5，规范 六-1）
+# 密钥防泄漏强制模板（S6.1）
 # clone 后首先复制为仓库根目录 .gitignore 生效
 config/
 tmp/
+/cloud-inbox/
+/.view-sync.txt
 *venv*/
 node_modules/
 .env
