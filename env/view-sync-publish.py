@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Publish a Git -> Drive view and its S5.4b `.view-sync.txt` header.
 
-Spec: global/spec/cloud-agent.md#S5.4b / #S5.4e. Stdlib only; runs on a
+Spec: global/spec/cloud-agent.md#S5.4b and global/spec/cloud-relay.md#S5.4e. Stdlib only; runs on a
 terminal relay or inside a human-run Colab notebook after a read-only clone.
 One repo per target root; the allowlist lives in env/view-allowlist/<repo>.txt.
 An allowlist headed `# filter: docs` also runs env/docs-filter.py (layout.md#S2.3c)

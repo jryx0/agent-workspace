@@ -1,4 +1,4 @@
-# View allowlist for one Drive root (spec: global/spec/cloud-agent.md#S5.4e).
+# View allowlist for one Drive root (spec: global/spec/cloud-relay.md#S5.4e).
 # repo: agent-workspace
 # approval: pending
 # The publisher refuses to run until a human sets `approval: approved <date> <who>`.

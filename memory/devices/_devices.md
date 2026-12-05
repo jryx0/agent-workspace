@@ -11,7 +11,7 @@
 
 接力设备不固定，可登记多台；在设备备注中记录 `cloud-relay`、独立 `drive-mount`、允许回写路径清单及验收状态。同一 Drive 根只允许一个经人类指定的活跃会话，按 `[spec/cloud-agent.md#S5.4a]` 交接。
 
-- `cloud-relay` 取值：`yes`（已验收，可接力/回写）、`candidate`（人类指定候选，未验收，不得接力）、`no`。只有 `yes` 可执行 `S5.4d`/`S5.4e`。
+- `cloud-relay` 取值：`yes`（已验收，可接力/回写）、`candidate`（人类指定候选，未验收，不得接力）、`no`。只有 `yes` 可执行 `S5.4d`/`S5.4e`（`[spec/cloud-relay.md#S5.4d]`）。
 - `drive-mount` 约定：Drive 根 `agent-workspace/` 的本机挂载点（Drive for desktop 一般为 `<盘符>:/My Drive/agent-workspace/`，其他挂载工具用 `~/drive-views/agent-workspace/`），在设备档案登记实际路径。它不得位于 `~/.agent-shared`、`~/source` 内，也不得通过链接指向这两处；挂载点内只做 `S5.4e` 单向复制。文档仓视图根 `agent-docs/` 同理单独挂载登记（如 `~/drive-views/agent-docs/`），不设收件箱。
 - 当前：无已验收的 cloud-relay；无独立 Drive 挂载。此状态不得解释为云端已启用。
 

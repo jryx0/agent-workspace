@@ -1,4 +1,4 @@
-> **Source**: `global/rules.md` spec volume (v3.0, synced with `rules.md`)
+> **Source**: `global/rules.md` spec volume (v3.0.9, synced with `rules.md`)
 > **Section**: `S9` (`S9.1`, `S9.2`, `S9.3`, `S9.4`)
 > **Trigger**: 修订 `global/` 规范正文、执行 `env/rules-lint.sh`、查阅 v2.x 与 v3.0 编号映射时
 > **Authority**: 与 `rules.md` 同等效力，受 `R4` 保护。
@@ -18,7 +18,7 @@
 - **S9.2a 单一原件**：条款正文只在 `global/rules.md` 或对应 `global/spec/*.md` 维护一次；`env/` 模板、项目 `AGENTS.md`、技能文件只放短指针与 `R1-R5`，不得复制大段正文。
 - **S9.2b 抽象与实例分离**：规范正文不写本机具体设备名、账号取值、租户 ID、token 或文件路径实例；实例取值统一放在 `env/agents.md`、`env/repos.md`、`env/kb-endpoints.md`、`memory/devices/` 等登记表。
 - **S9.2c 纯 ASCII 编号纪律**：
-  - 章：`S0`~`S9`；节：`S3.5`、`S2.0b`、`S5.4a`；条：`S3.5a`；最小红线：`R1`~`R5`；档位：`T0` / `T1` / `T1.5` / `T2`。分卷编号独立保留，常驻层可省略纯路由章节；`S2` 正文仍在布局分卷，云端协同分卷使用既定编号 `S5.4`。
+  - 章：`S0`~`S9`；节：`S3.5`、`S2.0b`、`S5.4a`；条：`S3.5a`；最小红线：`R1`~`R5`；档位：`T0` / `T1` / `T1.5` / `T2`。分卷编号独立保留，常驻层可省略纯路由章节；`S2` 正文仍在布局分卷，云端协同的两份分卷（云端卷与接力卷）共用既定编号 `S5.4`。
   - 跨卷引用统一写法：`[spec/<file>.md#S<id>]`。
   - `global/` 正文及现行 `env/` 模板、脚本注释中禁止新增中文数字章节号（含中文数字与顿号/节号组合）与圆圈数字。历史归档与 append-only 记忆旧行不追溯改写。
 

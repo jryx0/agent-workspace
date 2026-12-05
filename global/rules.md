@@ -1,4 +1,4 @@
-# Multi-Device Multi-Agent Collaboration Rules (v3.0.8, 2026-12-05)
+# Multi-Device Multi-Agent Collaboration Rules (v3.0.9, 2026-12-05)
 
 > 适用范围：跨设备（Windows / Linux / Android-Termux / 移动只读端）多 Agent 协同。
 > 唯一权威原件：`~/.agent-shared/global/rules.md` 及其分卷 `global/spec/*.md`（详见 `[spec/governance.md#S9]`）。
@@ -47,7 +47,7 @@
 | 新增项目登记、无 Git 仓/非 `~/source` 项目边界 | 共享仓不同步项目代码；无仓项目禁建占位目录 | `[spec/projects.md#S7]` |
 | 跨项目通用编码与交付底线（编码/行尾/实测/锁文件/契约） | UTF-8 无 BOM+LF；禁目测过关；锁文件同步；契约先审 | `[spec/projects.md#S7.2]` |
 | 规范修订、裁决机制、编号映射与 `rules-lint.sh` 校验 | 仅仓库所有者批准修订；提交前须过 lint | `[spec/governance.md#S9]` |
-| 云端 Agent 经 Drive 交接、终端接力推 Git 与 Git -> Drive 回写 | 云端只新建收件箱批次；终端先拉 Git 再审核应用；`R1-R5` 不豁免 | `[spec/cloud-agent.md#S5.4]` |
+| 云端 Agent 经 Drive 交接、终端接力推 Git 与 Git -> Drive 回写 | 云端只新建收件箱批次；终端先拉 Git 再审核应用；`R1-R5` 不豁免 | `[spec/cloud-agent.md#S5.4]`；接力机另读 `[spec/cloud-relay.md#S5.4d]` |
 
 ### S0.5 Self-Check Discipline
 - **S0.5a** T2 会话在任何写文件、改配置、装依赖、Git 写操作之前，第一个输出必须包含紧凑自检简报（见 `S8.4`）；简报后即可继续，不必等人类确认。
@@ -77,9 +77,10 @@
 - **S3.1a 唯一来源**：长期记忆只写 `~/.agent-shared/memory/`，不依赖各 IDE 内置私有记忆。
 - **S3.1b 严格 append-only**：`memory/org.md` 与 `memory/projects/*.md` 仅允许在末尾追加；禁止修改或删除历史条目（唯一例外为压缩窗口 `[spec/memory-compaction.md#S3.2]`）。须更正时追加更正行，禁止预填时间戳。
 - **S3.1c 署名格式**：`[@<agent> @<device>[~<account>][#<session>] YYYY-MM-DD HH:mm UTC+8 <内容>]`。`<agent>` 与 `<account>` 须已在 `env/agents.md` 登记，`<device>` 须已在 `memory/devices/_devices.md` 登记；未登记不得自取或署名。同 Agent 多会话并发或跨会话交接时建议附 `#<session>` 区分；底层模型不进入唯一标识（署名/防撞键/目录名），跨模型交接或独立复审按 `S3.4a` 记入交接元数据或在记忆正文注明。
-- **S3.1d 上下文加载上限（防 Token 膨胀）**：
-  - T2 默认仅读：`memory/suspended.md` + `memory/org.md` 最近 200 行 + 当前任务相关项目记忆 `memory/projects/<项目>.md` + 当前项目最近 1 份 `handoff/` 摘要（不扫描全目录、不全文加载 `memory/`）。
-  - 涉及多项目时按项目各补读最近 1 份 `handoff/` 摘要；项目事实以 `memory/projects/<项目>.md` 与项目 `handoff` 为准（`org.md` 是跨项目混流，未提及不等于无记录）。
+- **S3.1d 上下文加载上限（按字节，防 Token 膨胀）**：
+  - T2 默认仅读：`memory/suspended.md` + `memory/org.md` 尾部 8 KB + 当前任务相关项目记忆 `memory/projects/<项目>.md` 尾部 8 KB + 当前项目最近 1 份 `handoff/` 摘要（按整行截取，如 `tail -c 8192`；不扫描全目录、不全文加载 `memory/`）。
+  - 不够用可继续加载：每次再向前读 8 KB，或按任务 ID/关键词检索后只读命中段落。认领与防撞核查（`S3.5c`）必须按任务 ID 检索项目记忆全文件，不得只凭尾部判断。
+  - 涉及多项目时按项目各补读记忆尾部 8 KB 与最近 1 份 `handoff/` 摘要；项目事实以 `memory/projects/<项目>.md` 与项目 `handoff` 为准（`org.md` 是跨项目混流，未提及不等于无记录）。
   - 单份 `handoff` 超过 4 KB 时优先只读头部摘要与结论，避免把长篇过程文档灌入上下文。
 - **S3.1e 冲突避免**：写记忆前先 `git pull --rebase origin main`（本地有他人未提交改动时按 `R5` 停手报告）；每次写入后 10 分钟内 commit + `git sync`。
 
@@ -114,7 +115,7 @@
   - 同机 Git 写操作（commit/pull/push）先取文件锁 `~/.agent-tools/run/git.lock`（等待超 60 秒中止并报告人类）。
 - **S3.5b 全局安装禁令**：严格遵守 `R2`，细则见 `[spec/toolchain.md#S4.4]` 与 `[spec/toolchain.md#S4.5]`。
 - **S3.5c 认领与防撞（项目 + 任务ID）**：
-  - 认领前必查 `memory/suspended.md` 与 `memory/projects/<项目>.md` 任务登记节；已有 `doing`/`open` 或 `suspended` 一律不得开工（无论认领者是否为自己）。
+  - 认领前必查 `memory/suspended.md` 与 `memory/projects/<项目>.md` 任务登记节（按任务 ID 检索全文件）；已有 `doing`/`open` 或 `suspended` 一律不得开工（无论认领者是否为自己）。
   - 认领追加状态行（任务ID、认领者、分支/worktree、时间），完成或放弃追加收尾行，禁改旧行。
   - 跨设备并发认领竞态：若 `git pull --rebase` 后发现已被他人先认领，立即停手报告人类（fail-closed）。
 - **S3.5d 人类操作优先**：遵守 `R3`，修改项目本地目录前若检测到未提交改动或活跃进程，先确认是否人类/他会话占用。
@@ -171,7 +172,7 @@
   ```
   脚本只读并自动汇总：规范版本号、`memory/.compact-lock` 锁状态、`keys-checklist.md` 对应 `config/` 存在性（不读值）、共享仓 `git status`（发现他人未提交改动立刻标注并遵守 `R5`）、`tools-scan.sh --check` 基线、`memory/suspended.md` 当前挂起项摘要、目标项目最近 1 份 `handoff` 路径与大小（>4 KB 提示只读摘要）、项目 `AGENTS.md` 首部挂接检测。
 - **S8.2 拉取最新共享仓**：若 `startup-check.sh` 显示共享仓工作区干净且无 `.compact-lock`，执行 `git -C ~/.agent-shared pull --rebase origin main`；有他人未提交改动则跳过 pull 并上报人类。
-- **S8.3 按需加载上下文**：按 `S3.1d` 读取 `memory/suspended.md`、`memory/org.md` 最近 200 行、目标项目记忆与最新 1 份 handoff 摘要；涉及 `S0.4` 场景前读对应 `global/spec/*.md` 全文。
+- **S8.3 按需加载上下文**：按 `S3.1d` 读取 `memory/suspended.md`、`memory/org.md` 与目标项目记忆各尾部 8 KB、最新 1 份 handoff 摘要，不够再按需继续加载；涉及 `S0.4` 场景前读对应 `global/spec/*.md` 全文。
 - **S8.4 输出紧凑自检简报（首条输出，3-6 行）**：动手写任何文件/改配置/装依赖前，首条回复必须输出：
   `Tier: T2 (<依据>) | Rules: <实际版本> | Identity: <agent>@<device>~<account>`
   `Sync/Lock: <clean|dirty|locked> | Tools: <check结论> | Suspended: <当前项目/全局挂起数与ID>`

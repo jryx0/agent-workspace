@@ -1,4 +1,4 @@
-# View allowlist for one target root (spec: global/spec/cloud-agent.md#S5.4e, global/spec/layout.md#S2.3).
+# View allowlist for one target root (spec: global/spec/cloud-relay.md#S5.4e, global/spec/layout.md#S2.3).
 # repo: agent-docs
 # approval: pending
 # filter: docs

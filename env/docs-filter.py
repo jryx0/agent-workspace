@@ -3,7 +3,7 @@
 
 L1 user ignore list (.docs-sync-ignore, built-in local-private/)
 L2 sensitive file names and content (R1)
-L3 format allowlist (text, scripts, jpg, Office), 1 MB cap, other binaries blocked
+L3 format allowlist (text, scripts, images, pdf, Office), 1 MB cap, other binaries blocked
 Stdlib only. Read-only except --bootstrap, which only adds missing files.
 Reports path and rule name only; never prints matched content.
 
@@ -27,12 +27,13 @@ import zipfile
 TEXT_EXT = (".md", ".txt", ".json", ".ndjson", ".yaml", ".yml", ".toml", ".csv", ".svg", ".mmd",
             ".html", ".htm", ".conf", ".ini",
             ".sh", ".py", ".ps1", ".bat", ".cmd", ".js", ".sql", ".kt", ".rs")
-BINARY_OK_EXT = (".jpg", ".jpeg", ".docx", ".xlsx", ".pptx", ".doc", ".xls", ".ppt")
+# Not scannable for secrets (except Office Open XML): the committer confirms they hold no credentials.
+BINARY_OK_EXT = (".jpg", ".jpeg", ".png", ".pdf", ".docx", ".xlsx", ".pptx", ".doc", ".xls", ".ppt")
 OOXML_EXT = (".docx", ".xlsx", ".pptx")
 CONTROL_FILES = (".gitignore", ".gitattributes", ".docs-sync-ignore")
 BINARY_EXT = (
-    ".pdf", ".zip", ".7z", ".rar", ".gz", ".tar", ".mp4", ".mov", ".avi", ".mkv", ".mp3", ".wav",
-    ".png", ".gif", ".bmp", ".webp", ".ico", ".exe", ".dll", ".so", ".bin", ".iso", ".pyc", ".class", ".jar")
+    ".zip", ".7z", ".rar", ".gz", ".tar", ".mp4", ".mov", ".avi", ".mkv", ".mp3", ".wav",
+    ".gif", ".bmp", ".webp", ".ico", ".exe", ".dll", ".so", ".bin", ".iso", ".pyc", ".class", ".jar")
 MAX_BYTES = 1024 * 1024
 MAX_UNZIPPED = 32 * 1024 * 1024
 SENSITIVE_NAMES = (".env*", "*.pem", "*.key", "*.p12", "*.pfx", "*secret*", "*token*",
