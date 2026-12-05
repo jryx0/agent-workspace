@@ -167,3 +167,4 @@
 [@copilot @zhn-tbxg2iah-win~zhn-x-w 2026-12-01 15:14 UTC+8] 【人类批准规范 v3.0.3 补充】按本轮明确要求将云端分卷编号改为 S10、补紧凑状态头与四阶段闭环、归档账号和设备历史并清理现行旧编号；R1-R5 与 L1 正文不改。Drive 未发现挂载或连接器，浏览器入口需登录，故账号仍未启用，本轮反向发布阻塞；不得把 Git 双推视为 Drive 发布成功。后续条件见 handoff/2026-12-01-global-云端S10修订与Drive发布阻塞-zhn-tbxg2iah-win.md。
 
 [@copilot @zhn-tbxg2iah-win~zhn-x-w 2026-12-01 15:42 UTC+8] 【人类批准规范 v3.0.4 一致性修复】按本轮要求修正 gemini-cloud 的 Drive 根（agent-workspace/ 映射 ~/.agent-shared/），主设备登记为 cloud-relay 候选（未验收、未挂载），S10 补 Colab 人类回写与 .view-sync.txt 状态行/清单格式；_devices.md 文档同步段迁为 layout S2.3 指针，现行例外迁入设备档案，账号历史归档更名为 2026-11-agents-history.md。S2 合并与 agents.md 旧编号清理已在 v3.0.3 完成，本轮未重复修改。Drive 仍未发布。
+[@copilot @zhn-tbxg2iah-win~zhn-x-w 2026-12-05 08:23 UTC+8] 【人类批准规范 v3.0.5 编号恢复】人类批准将云端协同分卷恢复为既定 `S5.4`（`S5.4a`-`S5.4g`），`S9.2c` 章号上限恢复为 `S9`；更新现行路由、设备/Agent 登记及执行保障引用。保留 Colab 回写和状态清单细则，不改 `R1-R5`。v3.0.3-v3.0.4 的 S10 变更留在历史记录，不作为现行编号。

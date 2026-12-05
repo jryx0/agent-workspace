@@ -18,7 +18,7 @@
 ### S4.3 Cross-Device Access (No Mesh Networking)
 - **S4.3a 终端设备（Windows / Linux / Android-Termux）**：本地运行 `git pull/sync` 与本地工具/MCP，通过 Git 双远端与文档同步区交换数据，不要求跨设备直连组网。
 - **S4.3b 移动端 / 无终端只读设备（如 iOS）**：默认**只读**，不落本地工作区，不得尝试访问 `nas://`；通过文档同步 App 或飞书只读副本查看文档。**紧急 handoff 例外**：仅在确需记录紧急人类决策时，可由网页端在 `handoff/` 新增文件并在首行标注 `[mobile-emergency]`，严禁改写 `memory/` 或既有文件。
-- **S4.3c 云端托管 Agent**：登记为 `c` 且获准使用 Drive 交接的会话，只能按 `[spec/cloud-agent.md#S10]` 新建交接批次；不继承 `S4.3b` 的紧急写入例外。
+- **S4.3c 云端托管 Agent**：登记为 `c` 且获准使用 Drive 交接的会话，只能按 `[spec/cloud-agent.md#S5.4]` 新建交接批次；不继承 `S4.3b` 的紧急写入例外。
 
 ### S4.4 Toolchain Baseline & Anti-Global Rules
 - **S4.4a 基线登记**：跨设备通用工具基线与变更日志维护在 `env/toolchain.md`（`Sec 2` 基线表、`Sec 5` append-only 变更日志）；每台设备实测清单由 `env/tools-scan.sh --write` 自动生成至 `memory/devices/tools-<device>.md`（禁止手改）。

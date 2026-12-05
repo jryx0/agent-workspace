@@ -30,7 +30,7 @@
 ~/.agent-shared/
 ├── global/
 │   ├── rules.md                     # 常驻总规范 (v3.0)
-│   └── spec/                        # 按需分卷 (S2/S3.2/S3.6/S3.7/S3.8/S4/S5.2/S6/S7/S9/S10)
+│   └── spec/                        # 按需分卷 (S2/S3.2/S3.6/S3.7/S3.8/S4/S5.2/S5.4/S6/S7/S9)
 ├── memory/                          # 长期记忆
 │   ├── suspended.md                 # 全项目挂起任务唯一权威状态表 (S3.4b)
 │   ├── org.md                       # 组织级记忆 (append-only)

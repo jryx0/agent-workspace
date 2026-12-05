@@ -1,4 +1,4 @@
-# Multi-Device Multi-Agent Collaboration Rules (v3.0.4, 2026-12-01)
+# Multi-Device Multi-Agent Collaboration Rules (v3.0.5, 2026-12-05)
 
 > 适用范围：跨设备（Windows / Linux / Android-Termux / 移动只读端）多 Agent 协同。
 > 唯一权威原件：`~/.agent-shared/global/rules.md` 及其分卷 `global/spec/*.md`（详见 `[spec/governance.md#S9]`）。
@@ -10,7 +10,7 @@
 
 ### S0.1 Injection & Fallback
 - **S0.1a** 注入通道两层：平台全局指令（L1，见 `env/execution-enforcement.md#L1`）与项目 `AGENTS.md`/`CODEBUDDY.md` 首部指针（见 `env/project-AGENTS-hook.md`）。各通道只放短指针与 `R1-R5`，禁止复制规范正文。
-- **S0.1b** 上下文已含本规范指针时，不重复加载；若读不到本文件，尝试 `~/` 等价路径仍失败时，**立即停止一切写操作并报告人类**，不得自建目录或自创规则。云端先按 `[spec/cloud-agent.md#S10.1]` 使用 Drive 等价路径。
+- **S0.1b** 上下文已含本规范指针时，不重复加载；若读不到本文件，尝试 `~/` 等价路径仍失败时，**立即停止一切写操作并报告人类**，不得自建目录或自创规则。云端先按 `[spec/cloud-agent.md#S5.4a]` 使用 Drive 等价路径。
 - **S0.1c** `~/source/` 下每个标准 Git 项目首部均须挂接全局规范；未挂接记入 `memory/projects/<项目>.md` 并提醒人类，不得擅自改写项目规则文件（无代码仓项目豁免见 `[spec/projects.md#S7.1]`）。
 
 ### S0.2 Session Tiers (T0 / T1 / T1.5 / T2)
@@ -47,7 +47,7 @@
 | 新增项目登记、无 Git 仓/非 `~/source` 项目边界 | 共享仓不同步项目代码；无仓项目禁建占位目录 | `[spec/projects.md#S7]` |
 | 跨项目通用编码与交付底线（编码/行尾/实测/锁文件/契约） | UTF-8 无 BOM+LF；禁目测过关；锁文件同步；契约先审 | `[spec/projects.md#S7.2]` |
 | 规范修订、裁决机制、编号映射与 `rules-lint.sh` 校验 | 仅仓库所有者批准修订；提交前须过 lint | `[spec/governance.md#S9]` |
-| 云端 Agent 经 Drive 交接、终端接力推 Git 与 Git -> Drive 回写 | 云端只新建收件箱批次；终端先拉 Git 再审核应用；`R1-R5` 不豁免 | `[spec/cloud-agent.md#S10]` |
+| 云端 Agent 经 Drive 交接、终端接力推 Git 与 Git -> Drive 回写 | 云端只新建收件箱批次；终端先拉 Git 再审核应用；`R1-R5` 不豁免 | `[spec/cloud-agent.md#S5.4]` |
 
 ### S0.5 Self-Check Discipline
 - **S0.5a** T2 会话在任何写文件、改配置、装依赖、Git 写操作之前，第一个输出必须包含紧凑自检简报（见 `S8.4`）；简报后即可继续，不必等人类确认。
