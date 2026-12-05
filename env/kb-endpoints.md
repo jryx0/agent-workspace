@@ -1,6 +1,6 @@
 # Knowledge Base External Endpoints (`env/kb-endpoints.md`)
 
-> 配套技能：`skills/official-doc/zhn-docs-kb/SKILL.md` (v1.1.0) 与 `references/feishu-cli.md`、`references/netdisk.md`。
+> 配套技能：`skills/official-doc/zhn-docs-kb/SKILL.md` (v1.1.1) 与 `references/feishu-cli.md`、`references/netdisk.md`。
 > **安全红线（`rules.md#R1`）**：本文件**只登记非秘密坐标与约定路径**，严禁写入 `app_secret`、Access Token、密码、提取码或个人身份证件信息。密钥本体一律存本机 `~/.agent-shared/config/` 并登记于 `keys-checklist.md`。
 
 ## 1. Feishu (`lark-cli --profile parva`)
@@ -32,11 +32,11 @@
 
 | Layer | Endpoint / Mechanism | Status | Reference |
 |---|---|---|---|
-| `agent-docs` 主库（`origin`） | `https://gitee.com/ParvaUltra/agent-docs.git`（私有，`main`，唯一拉取源） | 2026-12-05 只读探测：已建库，尚无提交 | `[spec/layout.md#S2.3]` |
-| `agent-docs` 备份库（`backup`） | GitHub 私有库，地址待人类建库后回填 | 2026-12-05 探测 `ParvaUltra/agent-docs` 与 `jryx0/agent-docs` 均不存在 | `[spec/layout.md#S2.3a]` |
-| 本机工作副本 | `~/.agent-docs`（含仅本机的 `local-private/`） | 迁移未执行：当前仍是普通目录，非 Git 仓 | `[spec/layout.md#S2.3c]` |
+| `agent-docs` 主库（`origin`） | `https://gitee.com/ParvaUltra/agent-docs.git`（私有，`main`，唯一拉取源） | 2026-12-05 首推完成 | `[spec/layout.md#S2.3]` |
+| `agent-docs` 备份库（`backup`） | `https://github.com/jryx0/agent-docs.git`（私有，`main`） | 2026-12-05 首推完成 | `[spec/layout.md#S2.3a]` |
+| 本机工作副本 | `~/.agent-docs`（含仅本机的 `local-private/`） | 各设备状态见 `memory/devices/<device>.md`；仅本机路径以仓根 `.docs-sync-ignore` 为准 | `[spec/layout.md#S2.3c]` |
 | NAS 只读镜像（Git -> NAS） | `nas://docs-mirror/agent-docs/`（建议路径，待人类确认并建目录） | 未发布；只由 `env/view-sync-publish.py --repo agent-docs --dest-root` 写入 | `[spec/layout.md#S2.3b]` |
-| NAS 附件归档 | `nas://docs-assets/`（建议路径，待人类确认并建目录） | 二进制与超 1 MB 附件原件；Markdown 写 `附件位置：nas://docs-assets/<相对路径>` | `[spec/layout.md#S2.3d]` |
+| NAS 附件归档 | `nas://docs-assets/`（建议路径，待人类确认并建目录） | 白名单外文件与超 1 MB 附件原件；Markdown 写 `附件位置：nas://docs-assets/<相对路径>` | `[spec/layout.md#S2.3d]` |
 | 飞书只读预览与索引（Git -> 飞书） | 见第 1 节 Drive Root 与 Index Base | 现有端点沿用，定位改为单向只读分发目标 | `[spec/layout.md#S2.3b]` |
 | Drive docs 只读视图（Git -> Drive） | Drive 根 `agent-docs/`（独立于 `agent-workspace/`）；清单 `env/view-allowlist/agent-docs.txt` | 清单 `approval: pending`，未发布；云端修改投递 `agent-workspace/cloud-inbox/` | `[spec/cloud-agent.md#S5.4]` |
 | NAS 异地冷备 | NAS 自带云同步工具独占 | 不变 | `[spec/backup.md#S5.2]` |

@@ -2,7 +2,7 @@
 name: zhn-work-summary
 description: "把日常随手记的工作记录，去重归类、按工作类型聚合、提炼亮点，逐层汇总成月度、季度、年度工作总结（国企/央企公文风）。当用户说『记一下今天的工作』『写月度总结』『季度总结』『年度总结』『把这几天的记录汇总一下』，或需要按「中建三局总部员工季度工作情况总结」表格口径（工作要素／二级分类／工作内容或步骤／具体完成情况）和亮点成效、不足短板结构撰写时使用。**产出只出 xlsx，不出 docx**。关键词：工作记录、随手记、月度总结、季度总结、年度总结、工作总结、考核期、工作要素、亮点成效、短板分析、去AI味、中建三局、IT基础设施管理岗。"
 agent_created: true
-version: 2.1.1
+version: 2.1.2
 metadata:
   scope: "~/.agent-docs/工作"
   source: "~/.agent-shared/skills/official-doc/zhn-work-summary/SKILL.md"
@@ -22,7 +22,7 @@ metadata:
 
 ## 2. 目录与文件约定
 
-**根目录**：`~/.agent-docs/工作/`。v3.0.7 起 `~/.agent-docs` 是双推的 Git 仓（`[spec/layout.md#S2.3]`）：本目录含 `.xlsx` 产出与内部工作记录，须由人类将 `工作/` 列入仓根 `.docs-sync-ignore` 保持仅本机；未列入前不得把本目录任何文件 `git add`。
+**根目录**：`~/.agent-docs/工作/`。v3.0.7 起 `~/.agent-docs` 是双推的 Git 仓（`[spec/layout.md#S2.3]`）：人类 2026-12-05 裁定本目录不进 Git：`工作/` 已列入仓根 `.docs-sync-ignore`，仅留本机，不得 `git add -f`，也不分发到 NAS 镜像、飞书或 Drive。
 
 ```
 ~/.agent-docs/工作/

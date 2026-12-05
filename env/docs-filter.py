@@ -3,7 +3,7 @@
 
 L1 user ignore list (.docs-sync-ignore, built-in local-private/)
 L2 sensitive file names and content (R1)
-L3 plain-text allowlist, 1 MB cap, binary block
+L3 format allowlist (text, scripts, jpg, Office), 1 MB cap, other binaries blocked
 Stdlib only. Read-only except --bootstrap, which only adds missing files.
 Reports path and rule name only; never prints matched content.
 
@@ -16,18 +16,25 @@ Exit: 0 pass, 1 violations, 2 usage or environment error.
 """
 import argparse
 import fnmatch
+import io
 import os
 import re
 import subprocess
 import sys
+import zipfile
 
-ALLOWED_EXT = (".md", ".txt", ".json", ".yaml", ".yml", ".toml", ".csv", ".svg", ".mmd")
+# Text formats are checked for NUL bytes; a file without extension counts as script/config text.
+TEXT_EXT = (".md", ".txt", ".json", ".ndjson", ".yaml", ".yml", ".toml", ".csv", ".svg", ".mmd",
+            ".html", ".htm", ".conf", ".ini",
+            ".sh", ".py", ".ps1", ".bat", ".cmd", ".js", ".sql", ".kt", ".rs")
+BINARY_OK_EXT = (".jpg", ".jpeg", ".docx", ".xlsx", ".pptx", ".doc", ".xls", ".ppt")
+OOXML_EXT = (".docx", ".xlsx", ".pptx")
 CONTROL_FILES = (".gitignore", ".gitattributes", ".docs-sync-ignore")
 BINARY_EXT = (
-    ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".zip", ".7z", ".rar", ".gz", ".tar",
-    ".mp4", ".mov", ".avi", ".mkv", ".mp3", ".wav", ".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp",
-    ".ico", ".exe", ".dll", ".so", ".bin", ".iso", ".pyc", ".class", ".jar")
+    ".pdf", ".zip", ".7z", ".rar", ".gz", ".tar", ".mp4", ".mov", ".avi", ".mkv", ".mp3", ".wav",
+    ".png", ".gif", ".bmp", ".webp", ".ico", ".exe", ".dll", ".so", ".bin", ".iso", ".pyc", ".class", ".jar")
 MAX_BYTES = 1024 * 1024
+MAX_UNZIPPED = 32 * 1024 * 1024
 SENSITIVE_NAMES = (".env*", "*.pem", "*.key", "*.p12", "*.pfx", "*secret*", "*token*",
                    "*credential*", "*password*", "id_rsa*")
 CONTENT_RULES = (
@@ -138,21 +145,44 @@ def check_entry(path, size, read, rules):
             out.append("L2 sensitive file name pattern %s" % pat)
             break
     ext = os.path.splitext(low)[1]
-    if name not in CONTROL_FILES:
-        if ext in BINARY_EXT:
-            out.append("L3 binary type %s: store on NAS docs-assets and reference it" % ext)
-        elif ext not in ALLOWED_EXT:
-            out.append("L3 extension %s is not in the plain-text allowlist" % (ext or "<none>"))
+    binary_ok = name not in CONTROL_FILES and ext in BINARY_OK_EXT
+    if name in CONTROL_FILES or binary_ok or ext in TEXT_EXT or (not ext and not name.startswith(".")):
+        pass
+    elif ext in BINARY_EXT:
+        out.append("L3 binary type %s: store on NAS docs-assets and reference it" % ext)
+    else:
+        out.append("L3 extension %s is not in the format allowlist" % (ext or "<dotfile>"))
     if size > MAX_BYTES:
         out.append("L3 size %d bytes exceeds 1 MB: store on NAS docs-assets and reference it" % size)
         return out
     data = read()
-    if b"\0" in data:
+    if not binary_ok and b"\0" in data:
         out.append("L3 NUL byte found (binary content)")
+    parts = [data]
+    if ext in OOXML_EXT:
+        inner, error = ooxml_parts(data)
+        parts += inner
+        if error:
+            out.append("L3 " + error)
     for rule, rx in CONTENT_RULES:
-        if rx.search(data):
+        if any(rx.search(part) for part in parts):
             out.append("L2 content matches %s" % rule)
     return out
+
+
+def ooxml_parts(data):
+    """Unpack a .docx/.xlsx/.pptx so the content rules can see its text."""
+    parts, total = [], 0
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            for info in z.infolist():
+                total += info.file_size
+                if total > MAX_UNZIPPED:
+                    return parts, "Office file expands beyond %d MB" % (MAX_UNZIPPED // (1024 * 1024))
+                parts.append(z.read(info))
+    except (zipfile.BadZipFile, RuntimeError, OSError):
+        return parts, "Office file cannot be opened for scanning (damaged or encrypted)"
+    return parts, None
 
 
 def read_file(path):
@@ -215,7 +245,7 @@ def bootstrap(root):
     ga = os.path.join(root, ".gitattributes")
     if not os.path.isfile(ga):
         with open(ga, "w", encoding="utf-8", newline="\n") as f:
-            f.write("* text=auto eol=lf\n")
+            f.write("# Keep bytes exact: the kb index and backup manifests track sha256 of each file.\n* -text\n")
         done.append("created .gitattributes")
     hooks = os.path.join(root, ".git", "hooks")
     hook = os.path.join(hooks, "pre-commit")

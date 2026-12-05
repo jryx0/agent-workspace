@@ -6,14 +6,5 @@
 # `filter: docs` makes it run env/docs-filter.py on every file first (three-layer filter).
 # Used for the read-only Drive view and the read-only NAS mirror of agent-docs.
 # Patterns are POSIX paths relative to the repo root; `*` stays inside one segment, `**` spans directories.
-# The ignore list is published so the cloud agent can self-check target paths (S5.4c).
-.docs-sync-ignore
-**/*.md
-**/*.txt
-**/*.json
-**/*.yaml
-**/*.yml
-**/*.toml
-**/*.csv
-**/*.svg
-**/*.mmd
+# Everything tracked in the repo is published; the three-layer filter decides what may be tracked.
+**

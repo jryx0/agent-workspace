@@ -2,15 +2,15 @@
 name: zhn-docs-kb
 description: "多 Agent 文档知识库的分层存储、分流判断、agent-docs Git 仓写入/提交/双推与三层过滤、NAS/飞书单向只读分发、多维表格索引、百度网盘对外交付与墓碑删除规范。命名委派 zhn-docs-std。按需加载 references/ 细则。"
 agent_created: true
-version: 1.1.0
+version: 1.1.1
 metadata:
   source: "~/.agent-shared/skills/official-doc/zhn-docs-kb/SKILL.md"
   install: "bash ~/.agent-shared/env/install-skill.sh zhn-docs-kb"
 ---
 
-# zhn-docs-kb — 多 Agent 文档知识库操作规范 (v1.1.0)
+# zhn-docs-kb — 多 Agent 文档知识库操作规范 (v1.1.1)
 
-> 上位规范：`~/.agent-shared/global/rules.md` (v3.0.7, `[spec/layout.md#S2.3]`, `[spec/backup.md#S5.2]`, `[spec/cloud-agent.md#S5.4]`, `R1-R5`)。条款以分卷为准，本文件只写操作步骤。
+> 上位规范：`~/.agent-shared/global/rules.md` (v3.0.8, `[spec/layout.md#S2.3]`, `[spec/backup.md#S5.2]`, `[spec/cloud-agent.md#S5.4]`, `R1-R5`)。条款以分卷为准，本文件只写操作步骤。
 > 命名强制委派：`zhn-docs-std` (v2.0.0)；外部端点/索引表坐标见 `env/kb-endpoints.md`（本文件不含实例坐标或秘密）。
 > **按需扩展文档**（仅涉及对应场景时再读）：
 > - 飞书 `lark-cli` 安装、命令映射、全量同步与踩坑 → `references/feishu-cli.md`
@@ -24,13 +24,13 @@ metadata:
 | 层 | 位置 | URI | 角色与通道 | 原件归属 |
 |---|---|---|---|---|
 | 共享仓层 | `~/.agent-shared` | Git 路径 | 规范/技能/记忆/配置，Git 双远端，**绝不上云盘/飞书** | 原件 |
-| 活跃文档层 | `~/.agent-docs` | `docs://<相对路径>` | 独立私有 Git 仓 `agent-docs` 的工作副本，只收**纯文本原件**（白名单后缀，单文件不超过 1 MB）；Gitee `origin` + GitHub `backup` 双推，坐标见 `env/kb-endpoints.md` | **唯一权威源** |
+| 活跃文档层 | `~/.agent-docs` | `docs://<相对路径>` | 独立私有 Git 仓 `agent-docs` 的工作副本，只收**白名单格式的原件**（文本、脚本、`.jpg`、Office 文档；单文件不超过 1 MB）；Gitee `origin` + GitHub `backup` 双推，坐标见 `env/kb-endpoints.md` | **唯一权威源** |
 | 本地私密层 | `~/.agent-docs/local-private/` 及 `.docs-sync-ignore` 所列路径 | 不对外引用 | 仅留本机，**不进 Git、不分发、不上云** | 本机原件 |
 | 在线预览层 | 飞书云空间 | `feishu://<token>` | **Git -> 飞书单向只读预览副本**（经 `lark-cli --profile parva`）；`.md` 导入为 `docx` 在线可读，其他白名单格式原格式上传 | 仅派生副本 |
 | 索引层 | 飞书多维表格 | `kb://` | 统一元数据检索索引 + 版本戳 + 墓碑（`~/.agent-docs/kb/` 仅离线回退，禁双写） | 索引 |
 | 对外交付层 | 百度网盘（MCP） | `pan://<相对路径>` | **仅对外交付副本**（`purpose=delivery`），默认不生成分享链接 | 仅副本 |
 | NAS 镜像层 | NAS docs 镜像目录 | `nas://<镜像路径>` | **Git -> NAS 单向只读镜像**（`env/view-sync-publish.py` 发布），禁在镜像内编辑或回写 | 仅派生副本 |
-| 附件归档层 | NAS `docs-assets/` | `nas://docs-assets/<相对路径>` | 二进制与超 1 MB 附件的原件；Markdown 只写 `附件位置：` 引用 | 附件原件 |
+| 附件归档层 | NAS `docs-assets/` | `nas://docs-assets/<相对路径>` | 白名单外文件与超 1 MB 附件的原件；Markdown 只写 `附件位置：` 引用 | 附件原件 |
 | 异地冷备层 | NAS `Z:\` / `/mnt/nas` | `nas://<相对路径>` | 超大文件(>100MB)/归档 + **异地冷备（NAS 链路独占，本技能不写冷备）** | 冷备/大文件原件 |
 
 **核心架构红线**：
@@ -44,9 +44,9 @@ metadata:
 
 1. **密级 `secret`**（或命中同目录 `secret-exclude.txt`）→ 仅留本机安全位置，**禁上飞书/网盘、禁分享**，终止并提示人类。
 2. 属于 `~/.agent-shared` → 仅 Git 双远端，不上云。
-3. 二进制文件（`.pdf/.docx/.xlsx/.pptx/.zip/.png/.jpg` 等）、超 1 MB 文件、白名单外后缀 → 不入 `agent-docs` 仓：附件存 NAS `docs-assets/` 并在 Markdown 写 `附件位置：nas://docs-assets/<相对路径>`；超大文件/视频走 NAS `docs/`（`[spec/backup.md#S5.2]`）。
+3. 白名单外的文件（`.pdf/.png/.zip/.7z/.mp4` 等）与超 1 MB 文件 → 不入 `agent-docs` 仓：附件存 NAS `docs-assets/` 并在 Markdown 写 `附件位置：nas://docs-assets/<相对路径>`；超大文件/视频走 NAS `docs/`（`[spec/backup.md#S5.2]`）。
 4. 人类指定仅留本机的私密文档 → `~/.agent-docs/local-private/`（或 `.docs-sync-ignore` 所列路径），不提交、不分发。
-5. Agent 产出文档 / 人类指定文档（纯文本）→ 落盘 `~/.agent-docs`（命名调用 `zhn-docs-std`），按 `K4.1` 提交并双推。
+5. Agent 产出文档 / 人类指定文档（白名单格式）→ 落盘 `~/.agent-docs`（命名调用 `zhn-docs-std`），按 `K4.1` 提交并双推。
 6. **需在线阅读 / 纳入统一检索** → 从已推送的提交单向分发到飞书只读预览副本 + 登记多维表格索引（见 `K4.2` 与 `references/feishu-cli.md`）。不可在线阅读的脚本/配置类文件（`.sh/.py/.ps1/.yml/Dockerfile` 等）默认不上飞书，除非人类明确指令。
 7. **需对外交付** → 上传百度网盘交付副本（`purpose=delivery`，单文件或批量均见 `references/netdisk.md`），默认不建分享链接。
 
@@ -65,7 +65,7 @@ metadata:
 
 ### K4.1 写入 / 提交 / 双推（`[spec/layout.md#S2.3a]`，T2）
 
-1. **写入前自查**（任一不满足即不落入仓内）：后缀属 `.md/.txt/.json/.yaml/.yml/.toml/.csv/.svg/.mmd`；单文件不超过 1 MB 且不含空字节；文件名与正文不含密钥、令牌、口令、私钥等敏感内容（`R1`）；目标路径不在 `.docs-sync-ignore` 所列范围。附件先存 NAS `docs-assets/`，正文只写 `附件位置：nas://docs-assets/<相对路径>`。
+1. **写入前自查**（任一不满足即不落入仓内）：后缀属 `[spec/layout.md#S2.3c]` 白名单（文本、脚本、`.jpg`、Office 文档）；单文件不超过 1 MB，文本类不含空字节；文件名与正文不含密钥、令牌、口令、私钥等敏感内容（`R1`）；目标路径不在 `.docs-sync-ignore` 所列范围。附件先存 NAS `docs-assets/`，正文只写 `附件位置：nas://docs-assets/<相对路径>`。
 2. 取 `~/.agent-tools/run/git.lock` → `git -C ~/.agent-docs pull --rebase origin main`（有他人未提交改动按 `R5` 停手）。
 3. 命名（`zhn-docs-std`）并落盘 → `python ~/.agent-shared/env/docs-filter.py --root ~/.agent-docs` 须通过。
 4. 逐文件 `git add`（禁 `-A` / `.` / `-f`）→ `python ~/.agent-shared/env/docs-filter.py --root ~/.agent-docs --staged` 须 exit 0 → 署名提交（禁 `--no-verify`）。
@@ -108,7 +108,7 @@ metadata:
 
 - 禁伪造未实测能力（网盘限流/配额等未测项标 `TBD`）；
 - 禁把飞书或 NAS 镜像当原件、禁用 docx 覆盖本地 `.md`；
-- 禁把二进制、超 1 MB 文件、敏感内容或 `local-private/` 内容提交进 `agent-docs` 仓，禁用 `git add -f` / `--no-verify` 绕过三层过滤；
+- 禁把白名单外文件、超 1 MB 文件、敏感内容或 `local-private/` 内容提交进 `agent-docs` 仓，禁用 `git add -f` / `--no-verify` 绕过三层过滤；
 - 禁全局安装 `@larksuite/cli`（`npm install -g` / `npx @larksuite/cli install` / `npx skills add -g` 均违 `R2`）；
 - 禁自动执行云端物理删除或改回飞书 MCP；
 - 禁改 `global/` 规范正文（`R4`）或手改已安装的技能副本（须改权威原件再跑 `install-skill.sh`）。

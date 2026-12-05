@@ -1,4 +1,4 @@
-> **Source**: `global/rules.md` spec volume (v3.0.7, synced with `rules.md`)
+> **Source**: `global/rules.md` spec volume (v3.0.8, synced with `rules.md`)
 > **Section**: `S5.4` (`S5.4a`-`S5.4g`)
 > **Trigger**: 云端 Gemini 读写 Drive 批次、终端接力推 Git、Git -> Drive 回写或核验闭环时
 > **Authority**: 与 `rules.md` 同等效力，受 `R4` 保护；修订见 `[spec/governance.md#S9]`。
@@ -49,7 +49,7 @@ files:
 2. 按状态头核对规范版本和目标文件清单/hash，读取所需分卷与任务上下文。云端只做受限 T2 自检，不能运行 `startup-check.sh` 或 `tools-scan.sh`，也不得将不可执行项写作通过；终端接力仍完整执行 S8。
 3. 只在 `cloud-inbox/cr-YYYYMMDD-HHmm-<device>/`（UTC+8）**新建**文件。同一分钟多会话/批次加独立后缀防撞，旧批次名不复用。Markdown、配置、中小文件优先给完整拟替换副本；记忆只给拟追加行。副本、补丁或独立文件均不原地覆盖视图，不重命名、不删除、不移入回收站（`R3`）。
 4. 所有载荷写完后，最后新建 `HANDOFF.md`，首行严格为 `pending-git-sync`。其后按 `S3.4a` 记录 `project` / `author`，列批次 ID、创建时间、目标仓、目标仓基线 commit、每个载荷与目标的相对路径、操作（`add`/`append`/`replace`/`patch`）、SHA-256、改动摘要。项目基线须独立确认，不能使用共享仓 HEAD 代替。目标仓与基线在文件头写作 `target_repo: <登记仓名>` 与 `base: <commit>`。
-   - **`target_repo: agent-docs`**：统一复用共享根 `cloud-inbox/`，不另设投递箱；`base` 取 docs 视图 `.view-sync.txt` 的 `HEAD`（该头须 `ready` 且未超 24h）。载荷只能是完整拟替换或新建的文本文件，投递前按 `[spec/layout.md#S2.3c]` 自查：后缀在白名单内、单文件不超过 1 MB、不含敏感内容、目标路径不在 `.docs-sync-ignore` 所列范围；附件只写 `nas://` 引用（`[spec/layout.md#S2.3d]`），不投递二进制。
+   - **`target_repo: agent-docs`**：统一复用共享根 `cloud-inbox/`，不另设投递箱；`base` 取 docs 视图 `.view-sync.txt` 的 `HEAD`（该头须 `ready` 且未超 24h）。载荷只能是完整拟替换或新建的文本文件（白名单中的文本与脚本类后缀），投递前按 `[spec/layout.md#S2.3c]` 自查：单文件不超过 1 MB、不含敏感内容、目标路径不在 `.docs-sync-ignore` 所列范围；附件只写 `nas://` 引用（`[spec/layout.md#S2.3d]`），不投递图片、Office 文档等二进制。
 5. 每次批次产出后，回复末尾写 `Relay: <batch-id> | pending-git-sync | target: <repo> | base: <commit>`，并列路径及摘要。这只是交接提示，不等于已提交或自动触发 Git。
 
 首条简报：

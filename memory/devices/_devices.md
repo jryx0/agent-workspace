@@ -4,7 +4,7 @@
 
 | 设备名 | os | 设备简标 | OS 段 | 主设备 | NAS 能力 | 当前备注 |
 |---|---|---|---|---|---|---|
-| zhn-tbxg2iah-win | win | x | w | 是（暂定） | 已挂载 Z: | `~/.agent-docs` 为 agent-docs Git 仓工作副本（迁移未执行，见设备档案）。cloud-relay=candidate（人类指定的候选接力机，未验收）；drive-mount 约定见下，当前未挂载；回写路径清单待批 |
+| zhn-tbxg2iah-win | win | x | w | 是（暂定） | 已挂载 Z: | `~/.agent-docs` 为 agent-docs Git 仓工作副本（2026-12-05 已迁移，见设备档案）。cloud-relay=candidate（人类指定的候选接力机，未验收）；drive-mount 约定见下，当前未挂载；回写路径清单待批 |
 | gemini-cloud | cloud | g | c | 否 | 不可挂载 | g=Gemini；Drive 根=agent-workspace/（映射 ~/.agent-shared/，见 `[spec/cloud-agent.md#S5.4a]`）；docs 只读视图根=agent-docs/（映射 ~/.agent-docs/，云端不可写）；账号 zhn-g-c 待验收；不承担本机接力 |
 
 ## Cloud Relay Registration
