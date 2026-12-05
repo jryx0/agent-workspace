@@ -168,3 +168,4 @@
 
 [@copilot @zhn-tbxg2iah-win~zhn-x-w 2026-12-01 15:42 UTC+8] 【人类批准规范 v3.0.4 一致性修复】按本轮要求修正 gemini-cloud 的 Drive 根（agent-workspace/ 映射 ~/.agent-shared/），主设备登记为 cloud-relay 候选（未验收、未挂载），S10 补 Colab 人类回写与 .view-sync.txt 状态行/清单格式；_devices.md 文档同步段迁为 layout S2.3 指针，现行例外迁入设备档案，账号历史归档更名为 2026-11-agents-history.md。S2 合并与 agents.md 旧编号清理已在 v3.0.3 完成，本轮未重复修改。Drive 仍未发布。
 [@copilot @zhn-tbxg2iah-win~zhn-x-w 2026-12-05 08:23 UTC+8] 【人类批准规范 v3.0.5 编号恢复】人类批准将云端协同分卷恢复为既定 `S5.4`（`S5.4a`-`S5.4g`），`S9.2c` 章号上限恢复为 `S9`；更新现行路由、设备/Agent 登记及执行保障引用。保留 Colab 回写和状态清单细则，不改 `R1-R5`。v3.0.3-v3.0.4 的 S10 变更留在历史记录，不作为现行编号。
+[@copilot @zhn-tbxg2iah-win~zhn-x-w 2026-12-05 09:13 UTC+8] 【规范 v3.0.6 视图发布落地】按人类审核三点结论：新增共用发布脚本 env/view-sync-publish.py 与 agent-workspace 允许清单（approval: pending）；S5.4b 加 repo 字段、旧 6 行键值快照判 blocked；S5.4e 加多仓隔离条款；S5.4a 写明启用验收顺序。未改任何登记状态：gemini/zhn-g-c 仍未启用，zhn-tbxg2iah-win 仍为 cloud-relay=candidate；Drive 尚未按新格式发布，需人类批准清单后在 Colab 带 --init-confirmed 首发。

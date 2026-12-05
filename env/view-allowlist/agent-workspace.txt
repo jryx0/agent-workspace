@@ -1,0 +1,17 @@
+# View allowlist for one Drive root (spec: global/spec/cloud-agent.md#S5.4e).
+# repo: agent-workspace
+# approval: pending
+# The publisher refuses to run until a human sets `approval: approved <date> <who>`.
+# One repo per file and per Drive root; never list project source, config/, tmp/,
+# device tool inventories, scripts, credentials, or endpoints.
+# Patterns are POSIX paths relative to the repo root; `*` stays inside one segment.
+global/rules.md
+global/spec/*.md
+env/agents.md
+env/repos.md
+env/handoff-suspended-template.md
+memory/org.md
+memory/suspended.md
+memory/devices/_devices.md
+memory/projects/*.md
+# handoff/: list only the specific recent files a cloud task needs (no wildcard; keeps the header small).
