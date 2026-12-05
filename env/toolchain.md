@@ -79,6 +79,9 @@
 2026-11-20 | zhn-tbxg2iah-win | 安装（Agent 专用，非全局） | Zig 0.16.0 Linux x86_64 | 官方Release | copilot@zhn-tbxg2iah-win~zhn-x-w | PC-17 用户批准及 WorkBuddy `fe88cf0`；`https://ziglang.org/download/0.16.0/zig-x86_64-linux-0.16.0.tar.xz`，SHA-256 `70e49664a74374b48b51e6f3fdfbf437f6395d42509050588bd49abe52ba3d00`；解压至 `~/.agent-tools/runtimes/copilot/linux-x86_64-gnu/zig-0.16.0/` 退出 0，`zig version` 为 `0.16.0` 且退出 0；19,546 文件共 357,913,169 字节（表观大小），逐文件与归档散列比对 0 差异；未改全局 PATH，未设默认 linker。回滚仅针对上述安装目录；独立 smoke 及 L3 待审。
 2026-11-20 | zhn-tbxg2iah-win | 安装（Agent 专用，非全局） | Go 1.27.4 Linux x86_64 | 官方Release | copilot@zhn-tbxg2iah-win~zhn-x-w | PC-04 WorkBuddy 授权 `7faad5c`；`https://go.dev/dl/go1.27.4.linux-amd64.tar.gz`，70,680,823 字节，SHA-256 `7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840`；安装 `~/.agent-tools/runtimes/copilot/linux-x86_64-gnu/go-1.27.4/`，实测 244,338,457 字节，`go version` 退出 0；未改全局 PATH，专用缓存 `~/.agent-tools/cache/copilot/pcryoxy-go/`；smoke 证据和回滚边界见 PC-04 工具登记交接。
 2026-11-26 | zhn-tbxg2iah-win | 安装（项目缓存，非全局，测试夹具） | Xray-core v26.11.9 Windows x86_64（xray.exe） | 官方Release | copilot@zhn-tbxg2iah-win~zhn-x-w | pCryoxy PC-08a 派工指令授权；https://github.com/XTLS/Xray-core/releases/download/v26.11.9/Xray-windows-64.zip，16,697,596 字节，SHA-256 1262522266337b824f07beb8e1375786b437683b3890105469088f8e17e0a69d，先核对与项目 contracts/core-lock.json 一致再落盘；缓存 ~/.agent-tools/cache/pCryoxy/Xray-windows-64.zip，解压到 ~/.agent-tools/cache/pCryoxy/xray-v26.11.9-windows-64/（xray.exe 34,864,640 字节，SHA-256 1ca7a2cf61ba2c5d20b21a80d405b57933939751081cb289f07bd8ddf7cc3185，xray version 报 26.11.9 676eaf6）；仅供回环集成测试，不改 PATH、不入仓库；扫描 stamp 未满 30 天，未运行 --write
+2026-12-05 14:16 UTC+8 | hzh-mac-b | 安装 | Python 3.11.18 | 官方Release | codex@hzh-mac-b~hzh-mb-m | Astral 可移植构建，校验 SHA-256，落在 ~/.agent-tools/bin。https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.11.18%2B20261201-aarch64-apple-darwin-install_only.tar.gz
+2026-12-05 14:16 UTC+8 | hzh-mac-b | 安装 | Node.js 24.22.3 LTS / npm 11.19.1 | 官方Release | codex@hzh-mac-b~hzh-mb-m | 校验 SHA-256，落在 ~/.agent-tools/bin，npm 缓存使用工具区。https://nodejs.org/dist/v24.22.3/node-v24.22.3-darwin-arm64.tar.gz
+2026-12-05 14:16 UTC+8 | hzh-mac-b | 安装 | gitleaks 8.30.1 | 官方Release | codex@hzh-mac-b~hzh-mb-m | 校验 SHA-256，落在 ~/.agent-tools/bin。配置全局链式 pre-commit；补扫 8974360..4454d6b 未发现泄漏。https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_darwin_arm64.tar.gz
 ```
 
 ## Sec 6. Device Inventory Index
@@ -86,9 +89,6 @@
 | 设备 | 清单文件 | 上次扫描 | 备注 |
 |---|---|---|---|
 | zhn-tbxg2iah-win | `memory/devices/tools-zhn-tbxg2iah-win.md` | 2026-11-19 17:59 | 首发设备；备份仍走 NAS，Drive 交接尚未配置，不据此安装 rclone；专用工具路径与版本见该清单及 Sec 5 |
+| hzh-mac-b | `memory/devices/tools-hzh-mac-b.md` | 2026-12-05 14:16 UTC+8 | macOS 工具区安装，详见 Sec 5 |
 
 > 新设备接入时：先在此表追加一行，再执行 `AGENT_DEVICE=<设备名> bash env/tools-scan.sh --write`，最后提交并 `git sync`。
-
-2026-12-05 14:16 UTC+8 | hzh-mac-b | 安装 | Python 3.11.18 | 官方Release | codex@hzh-mac-b~hzh-mb-m | Astral 可移植构建，校验 SHA-256，落在 ~/.agent-tools/bin。https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.11.18%2B20261201-aarch64-apple-darwin-install_only.tar.gz
-2026-12-05 14:16 UTC+8 | hzh-mac-b | 安装 | Node.js 24.22.3 LTS / npm 11.19.1 | 官方Release | codex@hzh-mac-b~hzh-mb-m | 校验 SHA-256，落在 ~/.agent-tools/bin，npm 缓存使用工具区。https://nodejs.org/dist/v24.22.3/node-v24.22.3-darwin-arm64.tar.gz
-2026-12-05 14:16 UTC+8 | hzh-mac-b | 安装 | gitleaks 8.30.1 | 官方Release | codex@hzh-mac-b~hzh-mb-m | 校验 SHA-256，落在 ~/.agent-tools/bin。配置全局链式 pre-commit；补扫 8974360..4454d6b 未发现泄漏。https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_darwin_arm64.tar.gz
