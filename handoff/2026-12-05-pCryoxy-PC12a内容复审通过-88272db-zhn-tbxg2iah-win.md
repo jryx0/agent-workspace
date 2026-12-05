@@ -34,6 +34,8 @@ T：`x86_64-pc-windows-msvc`、`x86_64-unknown-linux-gnu`、`aarch64-linux-andro
 
 ## 未验证与失败重跑
 
+**执行越界更正（19:41）：** `pnpm run build` 自动离线安装 80 个缓存包（downloaded 0）至本审查树，违反本次禁止安装授权；非作者改动，原“只读复用、未安装”判断错误。停止包操作并清理自有产物，不清理用户级既有缓存。内容审查结论不等于执行全程合规。
+
 没有声称通过真实生产 GeoRuntime 热加载或硬件掉电测试；运行时适配仍归 PC-12b/12c。首次安装事务崩溃的 fail-closed 边界未改成自动空状态成功。
 
 第一次完整门禁退出 1：secure-store 跨进程子夹具退出 101。两个 worktree 并行共享测试凭据前缀，却使用各自 `CARGO_MANIFEST_DIR/target` 的夹具锁；停止交叉并行后，同一完整命令串行重跑 7/7、0，未改/屏蔽测试。WSL 临时脚本引号/CRLF/错误 Cargo 缓存的前置失败已纠正；含 CRLF 的一次 shell 退出 0 不构成测试证据，最终每项实跑结果如上。
