@@ -8,6 +8,7 @@
 set -u
 
 SHARED="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+AGENT_HOME="${AGENT_HOME:-$(dirname "$SHARED")}"
 PROJECT=""
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -33,7 +34,7 @@ fi
 
 # 3. Git working tree status (read-only)
 if command -v git >/dev/null 2>&1; then
-  DIRTY="$(git -C "$SHARED" status --short 2>/dev/null || true)"
+  DIRTY="$(GIT_OPTIONAL_LOCKS=0 git -C "$SHARED" status --short 2>/dev/null || true)"
   if [ -z "$DIRTY" ]; then
     echo "GIT_SHARED: clean (safe to pull --rebase origin main)"
   else
@@ -59,11 +60,19 @@ fi
 # 5. Tools baseline check (--check only, no --write)
 if [ -f "$SHARED/env/tools-scan.sh" ]; then
   TOOLS_OUT="$(bash "$SHARED/env/tools-scan.sh" --check 2>&1 || true)"
-  TOOLS_SUMMARY="$(printf '%s\n' "$TOOLS_OUT" | grep -E '总结|汇总|PASS|FAIL|OK|缺失|过期|基线|结果' | tail -n 2 | tr '\n' ' ' | sed 's/[[:space:]]*$//')"
+  if [ "$(uname -s)" = Darwin ]; then
+    TOOLS_SUMMARY="$(printf '%s\n' "$TOOLS_OUT" | grep -E '总结|汇总|PASS|FAIL|OK|缺失|过期|基线|结果' | tr '\n' ' ' | sed 's/[[:space:]]*$//')"
+  else
+    TOOLS_SUMMARY="$(printf '%s\n' "$TOOLS_OUT" | grep -E '总结|汇总|PASS|FAIL|OK|缺失|过期|基线|结果' | tail -n 2 | tr '\n' ' ' | sed 's/[[:space:]]*$//')"
+  fi
   [ -z "$TOOLS_SUMMARY" ] && TOOLS_SUMMARY="$(printf '%s\n' "$TOOLS_OUT" | tail -n 2 | tr '\n' ' ' | sed 's/[[:space:]]*$//')"
   echo "TOOLS_CHECK: $TOOLS_SUMMARY"
 else
   echo "TOOLS_CHECK: env/tools-scan.sh missing"
+fi
+
+if [ "$(uname -s)" = Darwin ] && ! git config --global --get core.hooksPath >/dev/null 2>&1; then
+  echo "HOOKS_CHECK: global core.hooksPath not configured"
 fi
 
 # 6. Suspended tasks (from memory/suspended.md)
@@ -94,7 +103,17 @@ if [ -d "$SHARED/handoff" ]; then
   if [ -n "$PROJECT" ]; then
     LATEST_HO="$(ls -1t "$SHARED"/handoff/*"${PROJECT}"*.md 2>/dev/null | head -n 1 || true)"
     if [ -z "$LATEST_HO" ]; then
-      LATEST_HO="$(grep -liE "^(project|项目):[[:space:]]*${PROJECT}" "$SHARED"/handoff/*.md 2>/dev/null | xargs -r ls -1t 2>/dev/null | head -n 1 || true)"
+      if [ "$(uname -s)" = Darwin ]; then
+        for handoff in "$SHARED"/handoff/*.md; do
+          [ -f "$handoff" ] || continue
+          if grep -qiE "^(project|项目):[[:space:]]*${PROJECT}" "$handoff" &&
+             { [ -z "$LATEST_HO" ] || [ "$handoff" -nt "$LATEST_HO" ]; }; then
+            LATEST_HO="$handoff"
+          fi
+        done
+      else
+        LATEST_HO="$(grep -liE "^(project|项目):[[:space:]]*${PROJECT}" "$SHARED"/handoff/*.md 2>/dev/null | xargs -r ls -1t 2>/dev/null | head -n 1 || true)"
+      fi
     fi
   fi
   [ -z "$LATEST_HO" ] && LATEST_HO="$(ls -1t "$SHARED"/handoff/*.md 2>/dev/null | head -n 1 || true)"
@@ -110,7 +129,7 @@ fi
 
 # 8. Optional project AGENTS.md hook check
 if [ -n "$PROJECT" ]; then
-  PROJ_DIR="$HOME/source/$PROJECT"
+  PROJ_DIR="$AGENT_HOME/source/$PROJECT"
   if [ -d "$PROJ_DIR" ]; then
     if [ -f "$PROJ_DIR/AGENTS.md" ] && head -n 20 "$PROJ_DIR/AGENTS.md" | grep -q 'global/rules\.md'; then
       echo "PROJECT_HOOK($PROJECT): OK (AGENTS.md references global/rules.md)"

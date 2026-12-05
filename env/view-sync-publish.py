@@ -231,6 +231,9 @@ def main():
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="backslashreplace")
+    script_shared = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+    agent_home = os.environ.get("AGENT_HOME") or os.path.dirname(script_shared)
+    mapped_shared = os.path.join(agent_home, ".agent-shared")
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--repo", required=True, help="registered repo name; one Drive root per repo")
     p.add_argument("--repo-dir", default=".", help="clean clone of the repo")
@@ -242,7 +245,7 @@ def main():
     p.add_argument("--branch", default="main")
     p.add_argument("--allowlist", help="default: <shared-dir>/env/view-allowlist/<repo>.txt")
     p.add_argument("--shared-dir", help="agent-workspace clone for rules/suspended (default: --repo-dir)")
-    p.add_argument("--local-shared", default="~/.agent-shared", help="terminal only: where memory/.compact-lock is checked")
+    p.add_argument("--local-shared", default=mapped_shared, help="terminal only: where memory/.compact-lock is checked")
     p.add_argument("--confirm-no-compaction", action="store_true",
                    help="colab only: human confirmed no terminal is compacting or relaying")
     p.add_argument("--init-confirmed", action="store_true",
@@ -257,8 +260,8 @@ def main():
     if not os.path.isdir(drive_root):
         die("drive root does not exist: %s" % drive_root)
     real_drive = os.path.realpath(drive_root)
-    for forbidden in (os.path.expanduser("~/.agent-shared"), os.path.expanduser("~/.agent-docs"),
-                      os.path.expanduser("~/source"), repo_dir, shared_dir):
+    for forbidden in (mapped_shared, os.path.join(agent_home, ".agent-docs"),
+                      os.path.join(agent_home, "source"), repo_dir, shared_dir):
         fr = os.path.realpath(forbidden)
         if real_drive == fr or real_drive.startswith(fr + os.sep) or fr.startswith(real_drive + os.sep):
             die("drive root overlaps a Git workspace: %s" % forbidden)

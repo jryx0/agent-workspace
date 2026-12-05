@@ -16,8 +16,9 @@
 set -uo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-TOOLS_BIN="${HOME}/.agent-tools/bin"
-RUN_DIR="${HOME}/.agent-tools/run"
+AGENT_HOME="${AGENT_HOME:-$(dirname "$REPO_ROOT")}"
+TOOLS_BIN="$AGENT_HOME/.agent-tools/bin"
+RUN_DIR="$AGENT_HOME/.agent-tools/run"
 STAMP="${RUN_DIR}/tools-scan.stamp"
 MODE="${1:-table}"
 
@@ -39,7 +40,21 @@ scan_global_clis() {
 }
 
 # 设备名：<hostname>-<os>，全小写（规范 S2.0b）
-DEVICE="${AGENT_DEVICE:-$(hostname 2>/dev/null | tr '[:upper:]' '[:lower:]' | tr -d ' ')}-win"
+PLATFORM="$(uname -s)"
+if [ "$PLATFORM" = Darwin ]; then
+  export TZ=Asia/Shanghai
+  HOST_NAME="$(hostname | LC_ALL=C tr '[:upper:]' '[:lower:]' | tr -d ' ')"
+  DEVICE="${AGENT_DEVICE:-${HOST_NAME}-macos}"
+  if [ -z "${AGENT_DEVICE:-}" ] && [ -f "$REPO_ROOT/memory/devices/_devices.md" ]; then
+    REGISTERED="$(awk -F'|' -v host="$HOST_NAME" '
+      { gsub(/^ +| +$/, "", $2) }
+      index($0, "hostname=`" host "`") && $3 ~ /^[[:space:]]*macos[[:space:]]*$/ { print $2; exit }
+    ' "$REPO_ROOT/memory/devices/_devices.md")"
+    DEVICE="${REGISTERED:-$DEVICE}"
+  fi
+else
+  DEVICE="${AGENT_DEVICE:-$(hostname 2>/dev/null | tr '[:upper:]' '[:lower:]' | tr -d ' ')}-win"
+fi
 
 # 探测项：命令名|用途|基线（用于 --check 的最低版本，空=只查存在）
 # 基线以 env/toolchain.md 为准，此处仅作 --check 的快速判定
@@ -110,6 +125,10 @@ locate() {
         [ -f "$cand" ] && { echo "$cand"; return 3; }
       done ;;
   esac
+  if [ "$PLATFORM" = Darwin ] && [ "$c" = python ]; then
+    locate python3
+    return $?
+  fi
   return 2
 }
 
@@ -119,6 +138,14 @@ ver_ge() {
   a="$(echo "$1" | awk -F. '{printf "%d%03d%03d", $1, $2, $3}')"
   b="$(echo "$2" | awk -F. '{printf "%d%03d%03d", $1, $2, $3}')"
   [ "$a" -ge "$b" ] 2>/dev/null
+}
+
+display_path() {
+  if [ "$PLATFORM" = Darwin ] && [[ "$1" == "$AGENT_HOME/"* ]]; then
+    printf '~/%s\n' "${1#"$AGENT_HOME"/}"
+  else
+    printf '%s\n' "$1" | sed "s|^$HOME|~|"
+  fi
 }
 
 emit_table() {
@@ -138,7 +165,7 @@ emit_table() {
     if [ $rc -eq 3 ]; then
       ver="$(get_version "$c" "$path")"
       printf "| %s | %s | ⚠️ 已装但当前 PATH 不可见（**无需安装**，修 PATH 或注入路径） | %s | 否（磁盘存在） | %s |\n" \
-        "$c" "${ver:-未知}" "$(echo "$path" | sed "s|^$HOME|~|")" "$use"
+        "$c" "${ver:-未知}" "$(display_path "$path")" "$use"
       ok=$((ok+1)); continue
     fi
     if [ $rc -eq 1 ]; then visible="否（仅工具区，需新开终端或加 PATH）"; else visible="是"; fi
@@ -147,7 +174,7 @@ emit_table() {
     else
       status="✅ 可用（复用）"; ok=$((ok+1))
     fi
-    printf "| %s | %s | %s | %s | %s | %s |\n" "$c" "$ver" "$status" "$(echo "$path" | sed "s|^$HOME|~|")" "$visible" "$use"
+    printf "| %s | %s | %s | %s | %s | %s |\n" "$c" "$ver" "$status" "$(display_path "$path")" "$visible" "$use"
   done
   echo ""
   echo "> 统计：可用 $ok / 未安装 $miss / 低于基线 $low ｜ 扫描时间 $(date '+%Y-%m-%d %H:%M') ｜ 设备 \`$DEVICE\`"
@@ -185,13 +212,18 @@ case "$MODE" in
       echo "file=memory/devices/tools-${DEVICE}.md"
       echo "script=v1.8.3"
     } > "$STAMP"
-    echo "✅ 已写入 ${out/#$HOME/~}"
-    echo "✅ 已刷新 stamp：${STAMP/#$HOME/~}"
+    echo "✅ 已写入 $(display_path "$out")"
+    echo "✅ 已刷新 stamp：$(display_path "$STAMP")"
     ;;
   --check)
     [ -f "$STAMP" ] || { echo "⚠️ 无扫描记录（stamp 缺失）：请先执行 tools-scan.sh --write"; exit 1; }
     scanned="$(grep '^scanned_at=' "$STAMP" | cut -d= -f2)"
-    age_days=$(( ( $(date +%s) - $(date -d "${scanned:0:19}" +%s 2>/dev/null || echo 0) ) / 86400 ))
+    if [ "$PLATFORM" = Darwin ]; then
+      scan_epoch="$(date -j -f '%Y-%m-%dT%H:%M:%S%z' "$scanned" +%s 2>/dev/null || echo 0)"
+    else
+      scan_epoch="$(date -d "${scanned:0:19}" +%s 2>/dev/null || echo 0)"
+    fi
+    age_days=$(( ( $(date +%s) - scan_epoch ) / 86400 ))
     echo "上次扫描：${scanned}（约 ${age_days} 天前）"
     [ "$age_days" -ge 30 ] && echo "⚠️ 清单已超过 30 天，建议重新全量扫描（--write）"
     bad=0 pathwarn=0
@@ -200,9 +232,9 @@ case "$MODE" in
       [ "$c" = "rclone" ] && continue   # 本机按决策不装
       [ -z "$base" ] && continue
       path="$(locate "$c")"; rc=$?
-      if [ $rc -eq 2 ]; then echo "❌ 缺失：$c（基线 >=$base，用途：$use）——需按 四-4 ① 探测后安装并登记"; bad=1; continue; fi
+      if [ $rc -eq 2 ]; then echo "❌ 缺失：${c}（基线 >=${base}，用途：${use}）——需按 四-4 ① 探测后安装并登记"; bad=1; continue; fi
       if [ $rc -eq 3 ]; then
-        echo "⚠️ 已装但当前 PATH 不可见：$c（磁盘路径 $path）——**禁止重复安装**，请注入 PATH 或用绝对路径调用"
+        echo "⚠️ 已装但当前 PATH 不可见：${c}（磁盘路径 ${path}）——**禁止重复安装**，请注入 PATH 或用绝对路径调用"
         pathwarn=$((pathwarn+1)); continue
       fi
       ver="$(get_version "$c" "$path")"

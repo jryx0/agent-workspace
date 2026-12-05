@@ -12,7 +12,10 @@
 
 set -u
 
-SHARED="${PROXY_CHECK_REPO:-${HOME}/.agent-shared}"
+SCRIPT_SHARED="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+AGENT_HOME="${AGENT_HOME:-$(dirname "$SCRIPT_SHARED")}"
+SHARED="${PROXY_CHECK_REPO:-$AGENT_HOME/.agent-shared}"
+PLATFORM="$(uname -s)"
 QUIET=0
 [ "${1:-}" = "--quiet" ] && QUIET=1
 REMIND=0
@@ -23,8 +26,33 @@ remind() {
   printf '[REMIND][需人类处理] %s\n' "$*"
 }
 
+run_with_timeout() {
+  if [ "$PLATFORM" != Darwin ] || command -v timeout >/dev/null 2>&1; then
+    timeout "$@"
+  else
+    /usr/bin/perl -MPOSIX=setsid -e '
+      my $seconds = shift @ARGV;
+      my $pid = fork();
+      die "fork: $!" unless defined $pid;
+      if (!$pid) {
+        setsid() >= 0 or die "setsid: $!";
+        exec @ARGV or exit 127;
+      }
+      local $SIG{ALRM} = sub {
+        kill "KILL", -$pid, $pid;
+        waitpid($pid, 0);
+        exit 124;
+      };
+      alarm $seconds;
+      waitpid($pid, 0);
+      alarm 0;
+      exit(($? & 127) ? 128 + ($? & 127) : $? >> 8);
+    ' -- "$@"
+  fi
+}
+
 port_open() {
-  timeout 2 bash -c "echo > /dev/tcp/127.0.0.1/$1" >/dev/null 2>&1
+  run_with_timeout 2 bash -c "echo > /dev/tcp/127.0.0.1/$1" >/dev/null 2>&1
 }
 
 say "=== 代理与双远端核对 $(date '+%Y-%m-%d %H:%M:%S %z') ==="
@@ -40,12 +68,41 @@ if [ -n "$GLOBAL_PROXY" ]; then
 fi
 
 # 2. 代理端口与软件运行状态
-PORT="$(printf '%s' "${GH_PROXY:-${GLOBAL_PROXY:-}}" | sed -n 's/.*:\([0-9][0-9]*\)$/\1/p')"
-[ -n "$PORT" ] || PORT=10808
-if port_open "$PORT"; then
-  say "代理端口 127.0.0.1:${PORT} : 可连（代理软件在运行）"
+DIRECT="$(git -C "$SHARED" config --local --type=bool --get agent.backupDirect 2>/dev/null || true)"
+if [ "$DIRECT" = true ]; then
+  for key in https.proxy http.https://github.com.proxy http.http://github.com.proxy; do
+    if [ -n "$(git -C "$SHARED" config --get "$key" 2>/dev/null || true)" ]; then
+      remind "直连声明与 Git 代理配置 ${key} 矛盾。"
+    fi
+  done
+  if [ -z "$GLOBAL_PROXY" ] && [ -n "$(git -C "$SHARED" config --get http.proxy 2>/dev/null || true)" ]; then
+    remind "直连声明与 Git 代理配置 http.proxy 矛盾。"
+  fi
+  BACKUP_URL="$(git -C "$SHARED" remote get-url backup 2>/dev/null || true)"
+  if [ -n "$BACKUP_URL" ] && [ -n "$(git -C "$SHARED" config --get-urlmatch http.proxy "$BACKUP_URL" 2>/dev/null || true)" ]; then
+    remind "直连声明与 GitHub 远端实际匹配的 HTTP 代理配置矛盾。"
+  fi
+  case "$BACKUP_URL" in
+    git@github.com:*|ssh://git@github.com/*)
+      if [ -n "${GIT_SSH_COMMAND:-}${GIT_SSH:-}" ] ||
+         git -C "$SHARED" config --get core.sshCommand >/dev/null 2>&1; then
+        remind "检测到 Git SSH 命令覆盖，无法确认 GitHub 使用本机直连 SSH 配置。"
+      elif ! SSH_CONFIG="$(ssh -G git@github.com 2>/dev/null)"; then
+        remind "无法读取 github.com 的有效 SSH 配置。"
+      elif printf '%s\n' "$SSH_CONFIG" | grep -iE '^(proxycommand|proxyjump)[[:space:]]+' | grep -qivE '[[:space:]]+none$'; then
+        remind "github.com 的 SSH 配置启用了代理，与直连声明矛盾。"
+      fi
+      ;;
+  esac
+  say "GitHub backup          : 本克隆已声明直连，跳过代理端口探测"
 else
-  remind "代理端口 127.0.0.1:${PORT} 不可连 —— v2rayN / xray 很可能未启动。请先打开代理软件再执行 git sync；不要用会话临时 HTTP 代理绕过（其端口每会话随机变化，本轮 62212 / 上轮 57893，且不一定能访问 GitHub）。"
+  PORT="$(printf '%s' "${GH_PROXY:-${GLOBAL_PROXY:-}}" | sed -n 's/.*:\([0-9][0-9]*\)$/\1/p')"
+  [ -n "$PORT" ] || PORT=10808
+  if port_open "$PORT"; then
+    say "代理端口 127.0.0.1:${PORT} : 可连（代理软件在运行）"
+  else
+    remind "代理端口 127.0.0.1:${PORT} 不可连 —— v2rayN / xray 很可能未启动。请先打开代理软件再执行 git sync；不要用会话临时 HTTP 代理绕过（其端口每会话随机变化，本轮 62212 / 上轮 57893，且不一定能访问 GitHub）。"
+  fi
 fi
 
 # 3. 会话环境代理（仅提示，不作为 git 通道）
@@ -57,17 +114,17 @@ if [ -d "$SHARED/.git" ]; then
   LOCAL="$(git -C "$SHARED" rev-parse --short HEAD 2>/dev/null || echo '?')"
   say "本地 HEAD              : $LOCAL"
   for R in origin backup; do
-    if OUT="$(timeout 15 git -C "$SHARED" ls-remote "$R" refs/heads/main 2>/dev/null)"; then REACH=1; else REACH=0; OUT=""; fi
+    if OUT="$(run_with_timeout 15 git -C "$SHARED" ls-remote "$R" refs/heads/main 2>/dev/null)"; then REACH=1; else REACH=0; OUT=""; fi
     RH="$(printf '%s' "$OUT" | cut -c1-7)"
     if [ -n "$RH" ]; then
       LOCAL_FULL="$(git -C "$SHARED" rev-parse HEAD 2>/dev/null || true)"
       RH_FULL="$(printf '%s' "$OUT" | cut -f1)"
       if [ "$RH" = "$LOCAL" ]; then
-        say "远端 $R              : $RH（与本地一致）"
+        say "远端 $R              : ${RH}（与本地一致）"
       elif [ -n "$LOCAL_FULL" ] && git -C "$SHARED" cat-file -e "${RH_FULL}^{commit}" 2>/dev/null && git -C "$SHARED" merge-base --is-ancestor "$RH_FULL" "$LOCAL_FULL" 2>/dev/null; then
-        say "远端 $R              : $RH（本地领先，待 git sync 推送；属正常，不算异常）"
+        say "远端 $R              : ${RH}（本地领先，待 git sync 推送；属正常，不算异常）"
       else
-        remind "远端 $R 的 main 为 $RH，本地为 $LOCAL，且不是「本地领先」——可能远端领先或历史分叉：先 git pull --rebase / 报告人类，禁止只推一个远端。"
+        remind "远端 $R 的 main 为 ${RH}，本地为 ${LOCAL}，且不是「本地领先」——可能远端领先或历史分叉：先 git pull --rebase / 报告人类，禁止只推一个远端。"
       fi
     elif [ "$REACH" -eq 1 ]; then
       say "远端 $R              : 可达，尚无 main 分支（首次推送）"

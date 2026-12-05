@@ -5,7 +5,9 @@
 # 运行日志与 PID 写入 ~/.agent-tools/run/
 set -euo pipefail
 
-RUN_DIR="$HOME/.agent-tools/run"
+SHARED="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+AGENT_HOME="${AGENT_HOME:-$(dirname "$SHARED")}"
+RUN_DIR="$AGENT_HOME/.agent-tools/run"
 mkdir -p "$RUN_DIR"
 ENV_DIR="$(cd "$(dirname "$0")" && pwd)"
 
@@ -23,7 +25,7 @@ start_one() {
 
 # 注意：以下命令为占位骨架。首次使用前请先确认 mcp-filesystem-server 与
 # mcp-git-server 的实际包名/命令，并按 env/mcp-config.json 中的配置调整参数。
-# start_one fs 9101 npx -y @modelcontextprotocol/server-filesystem --sse --port 9101 "$HOME/.agent-shared"
+# start_one fs 9101 npx -y @modelcontextprotocol/server-filesystem --sse --port 9101 "$AGENT_HOME/.agent-shared"
 # start_one git 9102 npx -y mcp-server-git --sse --port 9102
 
 echo "[mcp] 提示：当前为初始化骨架，具体启动命令请按 env/mcp-config.json 与 mcp-registry.md 配置后启用。"

@@ -9,12 +9,13 @@
 set -euo pipefail
 
 ENV_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SHARED="$(git rev-parse --show-toplevel 2>/dev/null || echo "$HOME/.agent-shared")"
+AGENT_HOME="${AGENT_HOME:-$(dirname "$(dirname "$ENV_DIR")")}"
+SHARED="$(git rev-parse --show-toplevel 2>/dev/null || echo "$AGENT_HOME/.agent-shared")"
 cd "$SHARED"
 
 for R in origin backup; do
   if ! git remote get-url "$R" >/dev/null 2>&1; then
-    echo "[sync] 仓库 $SHARED 未配置远端 $R，已中止（须同时具备 origin 与 backup）。" >&2
+    echo "[sync] 仓库 $SHARED 未配置远端 ${R}，已中止（须同时具备 origin 与 backup）。" >&2
     exit 1
   fi
 done

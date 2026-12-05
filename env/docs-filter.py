@@ -52,9 +52,11 @@ BUILTIN_IGNORE = "local-private/"
 IGNORE_FILE = ".docs-sync-ignore"
 HOOK = """#!/bin/sh
 # agent-docs three-layer filter (global/spec/layout.md#S2.3c); installed by docs-filter.py --bootstrap
+repo_root="$(git rev-parse --show-toplevel)" || exit 1
+agent_home="${AGENT_HOME:-$(dirname "$repo_root")}"
 for c in python3 python; do
   if "$c" -c "" >/dev/null 2>&1; then
-    exec "$c" "$HOME/.agent-shared/env/docs-filter.py" --root "$(git rev-parse --show-toplevel)" --staged
+    exec "$c" "$agent_home/.agent-shared/env/docs-filter.py" --root "$repo_root" --staged
   fi
 done
 echo "docs-filter: python not found, commit blocked" >&2
@@ -264,7 +266,10 @@ def main():
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="backslashreplace")
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--root", default="~/.agent-docs", help="agent-docs working copy")
+    shared_dir = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+    agent_home = os.environ.get("AGENT_HOME") or os.path.dirname(shared_dir)
+    p.add_argument("--root", default=os.path.join(agent_home, ".agent-docs"),
+                   help="agent-docs working copy")
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--staged", action="store_true", help="check the Git index")
     mode.add_argument("--ref", help="check every file of a commit")

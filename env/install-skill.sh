@@ -27,8 +27,10 @@
 set -uo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+AGENT_HOME="${AGENT_HOME:-$(dirname "$REPO_ROOT")}"
 SKILLS_DIR="${REPO_ROOT}/skills"
 MARKER=".zhn-installed.json"
+PLATFORM="$(uname -s)"
 
 MODE="install"
 FORCE=0
@@ -61,8 +63,25 @@ tree_hash() {
   local d="$1"
   [ -d "$d" ] || return 1
   ( cd "$d" || exit 1
-    find . -type f ! -name "$MARKER" ! -name '*.bak' ! -name '*.bak.*' -print0 2>/dev/null \
-      | sort -z | xargs -0 -r sha256sum 2>/dev/null | sha256sum | awk '{print $1}' )
+    export LC_ALL=C
+    if [ "$PLATFORM" = Darwin ]; then
+      find . -type f ! -name "$MARKER" ! -name '*.bak' ! -name '*.bak.*' -print0 \
+        | /usr/bin/perl -0 -e 'print sort <STDIN>' | /usr/bin/xargs -0 shasum -a 256 -b | shasum -a 256 -b | awk '{print $1}'
+    else
+      find . -type f ! -name "$MARKER" ! -name '*.bak' ! -name '*.bak.*' -print0 \
+        | sort -z | xargs -0 -r sha256sum -b | sha256sum -b | awk '{print $1}'
+    fi )
+}
+
+load_targets() {
+  if [ "$PLATFORM" = Darwin ]; then
+    local target
+    while IFS= read -r target; do
+      targets+=("$target")
+    done < <(detect_targets)
+  else
+    mapfile -t targets < <(detect_targets) 2>/dev/null || targets=()
+  fi
 }
 
 detect_targets() {
@@ -105,7 +124,7 @@ write_marker() {
   cat > "${dest}/${MARKER}" <<EOF
 {
   "skill": "$(basename "$dest")",
-  "source": "${src#"$HOME"/}",
+  "source": "${src#"$AGENT_HOME"/}",
   "source_commit": "${commit}",
   "source_hash": "${src_hash}",
   "installed_at": "${ts}",
@@ -119,19 +138,19 @@ EOF
 
 do_list() {
   local targets=() name src dest status src_hash dest_hash commit
-  mapfile -t targets < <(detect_targets) 2>/dev/null || targets=()
-  echo "=== 共享技能清单（原件：${SKILLS_DIR#"$HOME"/}）==="
+  load_targets
+  echo "=== 共享技能清单（原件：${SKILLS_DIR#"$AGENT_HOME"/}）==="
   printf "%-18s %-10s %s\n" "技能" "原件版本" "安装状态"
   while read -r name; do
     [ -n "$name" ] || continue
     src="$(skill_src "$name")"
     local ver
     ver="$(sed -n 's/^version:[[:space:]]*//p' "${src}/SKILL.md" | head -1)"
-    if [ ${#targets[@]} -eq 0 ]; then
+    if [ -z "${targets[0]+x}" ]; then
       echo "  ${name}  v${ver:--}  （未探测到任何 agent 技能目录）"
       continue
     fi
-    for dest_root in "${targets[@]}"; do
+    for dest_root in ${targets[@]+"${targets[@]}"}; do
       dest="${dest_root}/${name}"
       if [ ! -d "$dest" ]; then
         echo "  ${name}  v${ver:--}  ${dest_root#"$HOME"/}/ → 未安装"
@@ -156,9 +175,9 @@ do_install() {
     targets=("$DEST_OVERRIDE")
     [ -d "$DEST_OVERRIDE" ] || { echo "[ERR] --dest 目录不存在：$DEST_OVERRIDE" >&2; exit 2; }
   else
-    mapfile -t targets < <(detect_targets) 2>/dev/null || targets=()
+    load_targets
   fi
-  if [ ${#targets[@]} -eq 0 ]; then
+  if [ -z "${targets[0]+x}" ]; then
     echo "[ERR] 未探测到任何 agent 技能目录。请用 --dest 指定，例如：" >&2
     echo "      bash $0 <技能名> --dest ~/.claude/skills" >&2
     exit 2
@@ -167,9 +186,9 @@ do_install() {
   local rc=0
   for name in "${NAMES[@]}"; do
     src="$(skill_src "$name")"
-    if [ -z "$src" ]; then echo "[ERR] 技能不存在：$name（可用 --list 查看）" >&2; rc=2; continue; fi
+    if [ -z "$src" ]; then echo "[ERR] 技能不存在：${name}（可用 --list 查看）" >&2; rc=2; continue; fi
     src_hash="$(tree_hash "$src")"
-    for dest_root in "${targets[@]}"; do
+    for dest_root in ${targets[@]+"${targets[@]}"}; do
       dest="${dest_root}/${name}"
       if [ -d "$dest" ]; then
         cur_hash="$(tree_hash "$dest")"
@@ -185,7 +204,7 @@ do_install() {
           continue
         fi
         # 备份必须放在技能根目录之外：留在 <dest_root> 下会被 agent 当成新技能扫描
-        local bak_root="${HOME}/.agent-tools/backups/skills"
+        local bak_root="$AGENT_HOME/.agent-tools/backups/skills"
         local bak="${bak_root}/$(basename "$dest").$(date '+%Y%m%d-%H%M%S')"
         mkdir -p "$bak_root"
         cp -a "$dest" "$bak" 2>/dev/null && echo "[BAK] ${bak#"$HOME"/}"
@@ -202,12 +221,12 @@ do_install() {
 
 do_check() {
   local targets=() name src src_hash dest="" dest_hash rc=0 checked=0
-  mapfile -t targets < <(detect_targets) 2>/dev/null || targets=()
+  load_targets
   for name in "${NAMES[@]}"; do
     src="$(skill_src "$name")"
     if [ -z "$src" ]; then echo "[ERR] 技能不存在：$name" >&2; rc=2; continue; fi
     src_hash="$(tree_hash "$src")"
-    for dest_root in "${targets[@]}"; do
+    for dest_root in ${targets[@]+"${targets[@]}"}; do
       dest="${dest_root}/${name}"
       checked=$((checked + 1))
       if [ ! -d "$dest" ]; then
@@ -242,16 +261,16 @@ do_uninstall() {
     [ -d "$DEST_OVERRIDE" ] || { echo "[ERR] --dest 目录不存在：$DEST_OVERRIDE" >&2; exit 2; }
     targets=("$DEST_OVERRIDE")
   else
-    mapfile -t targets < <(detect_targets) 2>/dev/null || targets=()
-    if [ ${#targets[@]} -gt 1 ]; then
+    load_targets
+    if [ -n "${targets[1]+x}" ]; then
       echo "[ERR] 探测到多个安装目录，卸载必须显式指定，避免误删：" >&2
-      for t in "${targets[@]}"; do echo "      --dest ${t#"$HOME"/}" >&2; done
+      for t in ${targets[@]+"${targets[@]}"}; do echo "      --dest ${t#"$HOME"/}" >&2; done
       exit 2
     fi
   fi
   local rc=0
   for name in "${NAMES[@]}"; do
-    for dest_root in "${targets[@]}"; do
+    for dest_root in ${targets[@]+"${targets[@]}"}; do
       dest="${dest_root}/${name}"
       [ -d "$dest" ] || continue
       if [ ! -f "${dest}/${MARKER}" ]; then
@@ -266,8 +285,8 @@ do_uninstall() {
 
 # ---------- 入口 ----------
 
-if [ "$MODE" = "list" ] && [ ${#NAMES[@]} -eq 0 ]; then do_list; exit 0; fi
-if [ ${#NAMES[@]} -eq 0 ]; then do_list; exit 0; fi
+if [ "$MODE" = "list" ] && [ -z "${NAMES[0]+x}" ]; then do_list; exit 0; fi
+if [ -z "${NAMES[0]+x}" ]; then do_list; exit 0; fi
 
 # 展开 --all
 EXPANDED=()
@@ -278,7 +297,7 @@ for n in "${NAMES[@]}"; do
     EXPANDED+=("$n")
   fi
 done
-NAMES=("${EXPANDED[@]}")
+NAMES=(${EXPANDED[@]+"${EXPANDED[@]}"})
 
 case "$MODE" in
   list)      do_list ;;

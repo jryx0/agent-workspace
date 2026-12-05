@@ -43,7 +43,12 @@ count_chars() {
   elif command -v python >/dev/null 2>&1; then
     python -X utf8 -c 'import sys; print(len(sys.stdin.read()))'
   else
-    LC_ALL=C.UTF-8 wc -m | tr -d ' '
+    local utf8_locale=C.UTF-8
+    if [ "$(uname -s)" = Darwin ] &&
+       [ "$(printf 'é' | LC_ALL="$utf8_locale" wc -m | tr -d ' ')" != 1 ]; then
+      utf8_locale=en_US.UTF-8
+    fi
+    LC_ALL="$utf8_locale" wc -m | tr -d ' '
   fi
 }
 
