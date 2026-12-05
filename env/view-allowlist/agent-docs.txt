@@ -1,6 +1,6 @@
 # View allowlist for one target root (spec: global/spec/cloud-relay.md#S5.4e, global/spec/layout.md#S2.3).
 # repo: agent-docs
-# approval: pending
+# approval: approved 2026-12-05 by repo owner (recorded by copilot@zhn-tbxg2iah-win~zhn-x-w)
 # filter: docs
 # The publisher refuses to run until a human sets `approval: approved <date> <who>`.
 # `filter: docs` makes it run env/docs-filter.py on every file first (three-layer filter).

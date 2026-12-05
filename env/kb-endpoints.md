@@ -38,5 +38,5 @@
 | NAS 只读镜像（Git -> NAS） | `nas://docs-mirror/agent-docs/`（建议路径，待人类确认并建目录） | 未发布；由人类在本机建计划任务执行，只由 `env/view-sync-publish.py --repo agent-docs --dest-root` 写入 | `[spec/layout.md#S2.3b]` |
 | NAS 附件归档 | `nas://docs-assets/`（建议路径，待人类确认并建目录） | 白名单外文件与超 1 MB 附件原件；Markdown 写 `附件位置：nas://docs-assets/<相对路径>` | `[spec/layout.md#S2.3d]` |
 | 飞书只读预览与索引（Git -> 飞书） | 见第 1 节 Drive Root 与 Index Base | 现有端点沿用，定位改为单向只读分发目标 | `[spec/layout.md#S2.3b]` |
-| Drive docs 只读视图（Git -> Drive） | Drive 根 `agent-docs/`（独立于 `agent-workspace/`）；清单 `env/view-allowlist/agent-docs.txt` | 清单 `approval: pending`，未发布；云端修改投递 `agent-workspace/cloud-inbox/` | `[spec/cloud-agent.md#S5.4]` |
+| Drive docs 只读视图（Git -> Drive） | Drive 根 `agent-docs/`（独立于 `agent-workspace/`）；清单 `env/view-allowlist/agent-docs.txt` | 清单 2026-12-05 已批准，待人类在 Colab 首次发布；云端修改投递 `agent-workspace/cloud-inbox/` | `[spec/cloud-agent.md#S5.4]` |
 | NAS 异地冷备 | NAS 自带云同步工具独占 | 不变 | `[spec/backup.md#S5.2]` |

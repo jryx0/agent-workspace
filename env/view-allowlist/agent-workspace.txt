@@ -1,6 +1,6 @@
 # View allowlist for one Drive root (spec: global/spec/cloud-relay.md#S5.4e).
 # repo: agent-workspace
-# approval: pending
+# approval: approved 2026-12-05 by repo owner (recorded by copilot@zhn-tbxg2iah-win~zhn-x-w)
 # The publisher refuses to run until a human sets `approval: approved <date> <who>`.
 # One repo per file and per Drive root; never list project source, config/, tmp/,
 # device tool inventories, scripts, credentials, or endpoints.
