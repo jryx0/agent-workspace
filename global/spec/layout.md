@@ -1,6 +1,6 @@
-> **Source**: `global/rules.md` spec volume (v3.0.10, synced with `rules.md`)
-> **Section**: `S2` (`S2.0`, `S2.0b`, `S2.1`, `S2.2`, `S2.3`)
-> **Trigger**: 新建目录、判断文件落点、接入新设备、写入/提交/分发 `~/.agent-docs` 或处理 `docs://` 引用时
+> **Source**: `global/rules.md` spec volume (v3.0.12, synced with `rules.md`)
+> **Section**: `S2` (`S2.0`, `S2.0a`, `S2.0b`, `S2.1`, `S2.2`, `S2.3`)
+> **Trigger**: 新建目录、判断文件落点、接入新设备、重定位逻辑根、写入/提交/分发 `~/.agent-docs` 或处理 `docs://` 引用时
 > **Authority**: 与 `rules.md` 同等效力，受 `R4` 保护；修订见 `[spec/governance.md#S9]`。
 
 ## S2. Directory Layout
@@ -8,15 +8,23 @@
 ### S2.0 Path Mapping Baseline
 所有规范与脚本一律使用 `~/` 逻辑路径，**禁止写死绝对路径**：
 
-| Logical Path | Linux / Termux | Windows (Git Bash) | Windows (Native) |
-|---|---|---|---|
-| `~/` | `$HOME` (`/home/<user>`) | `/c/Users/<user>` | `C:\Users\<user>\` |
-| `~/.agent-shared` | `/home/<user>/.agent-shared` | `/c/Users/<user>/.agent-shared` | `C:\Users\<user>\.agent-shared` |
-| `~/.agent-tools` | `/home/<user>/.agent-tools` | `/c/Users/<user>/.agent-tools` | `C:\Users\<user>\.agent-tools` |
-| `~/.agent-docs` | `/home/<user>/.agent-docs` | `/c/Users/<user>/.agent-docs` | `C:\Users\<user>\.agent-docs` |
-| NAS Mount | `/mnt/nas` | `/z` (`Z:\`) | `Z:\` |
+| Logical Path | Linux / Termux | macOS | Windows (Git Bash) | Windows (Native) |
+|---|---|---|---|---|
+| `~/` | `$HOME` (`/home/<user>`) | `$HOME` (`/Users/<user>`) | `/c/Users/<user>` | `C:\Users\<user>\` |
+| `~/.agent-shared` | `/home/<user>/.agent-shared` | `/Users/<user>/.agent-shared` | `/c/Users/<user>/.agent-shared` | `C:\Users\<user>\.agent-shared` |
+| `~/.agent-tools` | `/home/<user>/.agent-tools` | `/Users/<user>/.agent-tools` | `/c/Users/<user>/.agent-tools` | `C:\Users\<user>\.agent-tools` |
+| `~/.agent-docs` | `/home/<user>/.agent-docs` | `/Users/<user>/.agent-docs` | `/c/Users/<user>/.agent-docs` | `C:\Users\<user>\.agent-docs` |
+| NAS Mount | `/mnt/nas` | 见设备档案 | `/z` (`Z:\`) | `Z:\` |
 
 - PowerShell 中 `~/` 等价 `$HOME`；移动端不落本地工作区，只读边界见 `[spec/toolchain.md#S4.3]`。
+- 上表是默认映射；逻辑根经重定位的设备按 `S2.0a` 解析，以设备档案的路径映射为准。
+
+### S2.0a Relocatable Logical Root
+- **适用与权限**：`~/` 默认即 `$HOME`。设备不允许在 `$HOME` 下新建目录时，**仅仓库所有者**可为该设备指定一个已存在的目录作逻辑根（记作 `AGENT_HOME`）。Agent 不得自行重定位；读不到规范时仍按 `S0.1b` 停手报告。
+- **整体迁移**：四个工作根（`.agent-shared`、`.agent-tools`、`.agent-docs`、`source`）须位于同一逻辑根下并保持原名，不得拆到不同位置，也不得在真实 `$HOME` 下新建目录或符号链接作跳板。各 Agent 软件自身的配置目录不随之迁移。
+- **记录写法不变**：记忆、交接、登记表与提交信息仍写 `~/` 逻辑路径；实际位置只登记在 `memory/devices/<device>.md` 的路径映射一节。
+- **脚本定位**：`env/` 脚本以「脚本所在共享仓的上一级目录」为逻辑根，环境变量 `AGENT_HOME` 可显式覆盖；新增或修改脚本不得用 `$HOME` 定位四个工作根。
+- **注入**：该设备的平台全局指令在 L1 原文之前另加一段本机路径映射说明（见 `env/execution-enforcement.md`），L1 正文不改。
 
 ### S2.0b Device Naming
 - 格式：`<hostname>-<os>`，**全小写**，无空格与非 ASCII 字符；`os` 枚举：`win` / `linux` / `macos` / `android` / `termux` / `harmony` / `ios` / `cloud`，对应账号 OS 段（`[spec/accounts.md#S3.8b]`）：`win→w`、`linux→l`、`macos→m`、`android/termux→a`、`harmony→h`、`ios→i`、`cloud→c`；WSL 沿用宿主 `win` 设备、OS 段取 `wl`。已登记设备名不改；重名追加序号。

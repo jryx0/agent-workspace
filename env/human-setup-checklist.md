@@ -1,5 +1,6 @@
 > **Source**: Extracted from `global/rules.md` (v3.0)
 > **Audience**: Human repository owner only (**NOT required reading for Agents**).
+> **例外设备**：不允许在 `$HOME` 下建目录的设备，先由你指定逻辑根（`[spec/layout.md#S2.0a]`），下文 `~/` 均指该逻辑根；可直连 GitHub 的设备，第 1 步改为在各克隆内声明 `agent.backupDirect`（`global/rules.md#S5.1a`），不配代理。
 
 # Human Device Initialization Checklist
 

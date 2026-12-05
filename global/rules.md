@@ -1,4 +1,4 @@
-# Multi-Device Multi-Agent Collaboration Rules (v3.0.11, 2026-12-05)
+# Multi-Device Multi-Agent Collaboration Rules (v3.0.12, 2026-12-05)
 
 > 适用范围：跨设备（Windows / Linux / Android-Termux / 移动只读端）多 Agent 协同。
 > 唯一权威原件：`~/.agent-shared/global/rules.md` 及其分卷 `global/spec/*.md`（详见 `[spec/governance.md#S9]`）。
@@ -10,7 +10,7 @@
 
 ### S0.1 Injection & Fallback
 - **S0.1a** 注入通道两层：平台全局指令（L1，见 `env/execution-enforcement.md#L1`）与项目 `AGENTS.md`/`CODEBUDDY.md` 首部指针（见 `env/project-AGENTS-hook.md`）。各通道只放短指针与 `R1-R5`，禁止复制规范正文。
-- **S0.1b** 上下文已含本规范指针时，不重复加载；若读不到本文件，尝试 `~/` 等价路径仍失败时，**立即停止一切写操作并报告人类**，不得自建目录或自创规则。云端先按 `[spec/cloud-agent.md#S5.4a]` 使用 Drive 等价路径。
+- **S0.1b** 上下文已含本规范指针时，不重复加载；若读不到本文件，尝试 `~/` 等价路径仍失败时，**立即停止一切写操作并报告人类**，不得自建目录或自创规则。云端先按 `[spec/cloud-agent.md#S5.4a]` 使用 Drive 等价路径；逻辑根经人类重定位的设备按 `[spec/layout.md#S2.0a]` 解析 `~/`。
 - **S0.1c** `~/source/` 下每个标准 Git 项目首部均须挂接全局规范；未挂接记入 `memory/projects/<项目>.md` 并提醒人类，不得擅自改写项目规则文件（无代码仓项目豁免见 `[spec/projects.md#S7.1]`）。
 
 ### S0.2 Session Tiers (T0 / T1 / T1.5 / T2)
@@ -36,7 +36,7 @@
 
 | Scenario | Hard Boundary | Spec File |
 |---|---|---|
-| 目录定位、设备命名、`~/.agent-docs` 写入/提交/分发与 `docs://` 引用 | 禁写死绝对路径；新设备先登记；`agent-docs` Git 仓唯一权威，先过三层过滤 | `[spec/layout.md#S2]` |
+| 目录定位、逻辑根重定位、设备命名、`~/.agent-docs` 写入/提交/分发与 `docs://` 引用 | 禁写死绝对路径；新设备先登记；`agent-docs` Git 仓唯一权威，先过三层过滤 | `[spec/layout.md#S2]` |
 | 月度或人类指定记忆压缩、归档清理、`memory/.compact-lock` | 压缩是改写记忆唯一例外；仅主设备执行；归档文件只读 | `[spec/memory-compaction.md#S3.2]` |
 | 多 Agent 并发改同一项目、创建/清理 worktree 与 `agent/*` 分支 | `~/.agent-shared` 禁 worktree；禁裸 `git config user.*` | `[spec/worktree.md#S3.6]` |
 | 部署、发布、迁移、服务启停、事故回滚 | 默认仅审核方 `workbuddy` 可判部署；push != deploy | `[spec/deploy.md#S3.7]` |
@@ -141,7 +141,7 @@
 ## S5. Git Sync & Backup
 
 ### S5.1 Git Dual-Remote Sync (Mandatory for `~/.agent-shared`)
-- **S5.1a 双远端**：`origin` = Gitee（主库，直连，唯一拉取源），`backup` = GitHub（备份库，仅在 `git config` 按 URL 走本机代理，**禁止设置全局 `http.proxy`/`https.proxy`**）。
+- **S5.1a 双远端**：`origin` = Gitee（主库，直连，唯一拉取源），`backup` = GitHub（备份库，仅在 `git config` 按 URL 走本机代理，**禁止设置全局 `http.proxy`/`https.proxy`**）。设备级例外：经人类裁定可直连 GitHub 的设备，在各克隆内声明 `git config --local agent.backupDirect true` 并记入设备档案；未声明一律按代理基线核对，Agent 不得自行声明或据系统、协议推断。
 - **S5.1b 拉取与推送**：拉取统一 `git pull --rebase origin main`；推送统一执行 `bash ~/.agent-shared/env/git-sync.sh`（自动先跑 `env/proxy-check.sh` 核对代理与双远端状态，异常即停并报告人类，**禁止用会话级临时代理绕过**；核对通过后依次推 `origin` 与 `backup`）。
 - **S5.1c 提交纪律**：仅 `git add` 自己本次改动的文件，严禁 `git add -A` / `git add .`（防卷入他人未提交改动或敏感文件）。commit 署名带 `by <agent>@<device>[~<account>]`。共享仓修改后 10 分钟内 commit + `git sync`。
 

@@ -9,6 +9,8 @@
 # 设计约束：只读、不改 git 配置、不写仓库、不下载、不启动任何进程、单次探测有超时。
 # 期望基线（规范记录）：Gitee(origin) 直连；仅 GitHub(backup) 走
 #   git config --global http.https://github.com.proxy socks5://127.0.0.1:10808
+# 设备级例外（S5.1a，须人类裁定）：克隆内声明 git config --local agent.backupDirect true 后，
+#   跳过代理端口探测，改为核对直连声明与 Git/SSH 代理配置是否矛盾；双远端核对不变。
 
 set -u
 
