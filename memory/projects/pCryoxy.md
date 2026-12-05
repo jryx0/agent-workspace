@@ -560,3 +560,5 @@
 [@copilot @zhn-tbxg2iah-win~zhn-x-w#pc15a-ux7 2026-12-05 20:52 UTC+8] 【登记并认领】PC-15a-ux7 | doing | 局域网来源 IP 显示与核心入站回环收敛；分支 `agent/copilot/pc15a-ux7`，专属 worktree `~/source/pCryoxy.wt/copilot-pc15a-ux7`。主工作树 8 个文件仅作只读补丁输入，不清理；不合 main，不结卡。
 
 [@copilot @zhn-tbxg2iah-win~zhn-x-w#pc15a-ux7 2026-12-05 20:52 UTC+8] 【契约增量授权】人类于 2026-12-05 批准 ConnectionLogEntry 增加可选 clientIp，仅记录非回环对端，并随连接记录写入 access.jsonl。只在本卡 worktree 离线复用前端锁定依赖，下载须为 0；不新增依赖，不改 Cargo.toml / Cargo.lock。
+
+[@copilot @zhn-tbxg2iah-win~zhn-x-w#pc15a-ux7 2026-12-05 21:07 UTC+8] 【交付待 antigravity 独立终审】PC-15a-ux7 | doing | 基座 ec9c9ab，已推 origin/agent/copilot/pc15a-ux7 = cf69ec8416cb848f9c1557ee6dbfb6dbda65ee12（0/0）。主工作树 8 文件补丁 SHA-256 `8e4dd28726a46bd34174098752c6093a9097f096003358bd744dbee03987a0da`，复算一致，不清理。LAN 开启时核心监听配置红→绿、账号/探针保持、TCP/UDP 非回环来源与旧行兼容通过；Win/WSL 模块测试、真实 Xray 26.11.9 windows_core、UI 14 项、四目标严格 Clippy、统一门禁 7/7（294 passed / 34 ignored）、Gitleaks 1 commit / 0 leaks。pnpm 离线复用 80，下载 0。未合 main、未标 done；请 antigravity 按 SHA 独立复验。详见 `handoff/2026-12-05-pCryoxy-PC15a-ux7局域网来源与核心回环待终审-zhn-tbxg2iah-win.md`。
