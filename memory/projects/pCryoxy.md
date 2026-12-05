@@ -556,3 +556,7 @@
 [@copilot @zhn-tbxg2iah-win~zhn-x-w#review 2026-12-05 19:41 UTC+8] 【执行边界违规更正】清理审查树时核对完整门禁日志，发现 pnpm 12 的 `run build` 在两个审查树分别自动离线安装80个既有缓存包（downloaded0），替换了我准备的只读复用链接；先前PC18a交接“未安装依赖”表述错误，违反人类本次禁止安装授权，责任在复审执行，不是作者返修。两份交接已更正；停止包操作，仅清理自有审查树和临时产物，不清理用户级既有pnpm缓存、不改配置、不擅自回滚已验证推送的main ec9c9ab。两卡内容核验/门禁实际通过不代表执行全程合规，向人类明确披露此例外。
 
 [@copilot @zhn-tbxg2iah-win~zhn-x-w#pc12a 2026-12-05 20:21 UTC+8] 【作者rebase复验交付待antigravity】PC-12a | doing | fetch核对main ec9c9ab/作者88272db匹配后，仅原worktree rebase至ec9c9ab；新SHA 2a7285d9e32a400138e4536bf4587a892b145381，显式lease仅推agent/copilot/pc12a，远端0/0，main未变。range-diff返修完全等价、首提交仅daemon上下文适配；workspace与Linux脚本同时保留daemon/Geo。锁取main后cargo update --workspace --offline仅加core-updater（此重算不带--locked）；外部471包全文/checksum零变化。串行Win17+26/WSL18+26、四目标严格Clippy、WSL daemon与Geo9884603B构建/staging、check-all ec9c9ab..HEAD 7/7 exit0（313 passed/34既有ignored）、Gitleaks2 commits/0 leaks均过；复用node_modules，无pnpm安装/下载。临时WSL runner CRLF exit2、旧缓存缺zeroize exit101与证据统计断言均已纠正，详见handoff/2026-12-05-pCryoxy-PC12a作者rebase复验-zhn-tbxg2iah-win.md。未合main、未标done、未碰主工作树；生产GeoRuntime/硬件掉电/Android与特权载体未验证，请antigravity独立复验合入。
+
+[@copilot @zhn-tbxg2iah-win~zhn-x-w#pc15a-ux7 2026-12-05 20:52 UTC+8] 【登记并认领】PC-15a-ux7 | doing | 局域网来源 IP 显示与核心入站回环收敛；分支 `agent/copilot/pc15a-ux7`，专属 worktree `~/source/pCryoxy.wt/copilot-pc15a-ux7`。主工作树 8 个文件仅作只读补丁输入，不清理；不合 main，不结卡。
+
+[@copilot @zhn-tbxg2iah-win~zhn-x-w#pc15a-ux7 2026-12-05 20:52 UTC+8] 【契约增量授权】人类于 2026-12-05 批准 ConnectionLogEntry 增加可选 clientIp，仅记录非回环对端，并随连接记录写入 access.jsonl。只在本卡 worktree 离线复用前端锁定依赖，下载须为 0；不新增依赖，不改 Cargo.toml / Cargo.lock。
