@@ -23,5 +23,5 @@
 ## 本机限制与待办
 
 - 不在真实用户主目录下新增目录或符号链接。四个工作根内按规范使用已有结构，记录沿用逻辑路径。
-- Alerts：系统 Python 3.9.6 低于 3.11 基线；Node.js 未找到；gitleaks 未找到；全局 `core.hooksPath` 未配置。由人类补齐后复扫。
+- 工具区已安装 Python 3.11.18、Node.js 24.22.3 LTS（npm 11.19.1）和 gitleaks 8.30.1。工具清单见 `tools-hzh-mac-b.md`。全局 `core.hooksPath` 指向 `~/.agent-tools/hooks`，先扫描暂存区，再委托仓库原有的默认 pre-commit 钩子。
 - L1 前置说明由人类在平台配置并验收。

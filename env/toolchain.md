@@ -88,3 +88,7 @@
 | zhn-tbxg2iah-win | `memory/devices/tools-zhn-tbxg2iah-win.md` | 2026-11-19 17:59 | 首发设备；备份仍走 NAS，Drive 交接尚未配置，不据此安装 rclone；专用工具路径与版本见该清单及 Sec 5 |
 
 > 新设备接入时：先在此表追加一行，再执行 `AGENT_DEVICE=<设备名> bash env/tools-scan.sh --write`，最后提交并 `git sync`。
+
+2026-12-05 14:16 UTC+8 | hzh-mac-b | 安装 | Python 3.11.18 | 官方Release | codex@hzh-mac-b~hzh-mb-m | Astral 可移植构建，校验 SHA-256，落在 ~/.agent-tools/bin。https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.11.18%2B20261201-aarch64-apple-darwin-install_only.tar.gz
+2026-12-05 14:16 UTC+8 | hzh-mac-b | 安装 | Node.js 24.22.3 LTS / npm 11.19.1 | 官方Release | codex@hzh-mac-b~hzh-mb-m | 校验 SHA-256，落在 ~/.agent-tools/bin，npm 缓存使用工具区。https://nodejs.org/dist/v24.22.3/node-v24.22.3-darwin-arm64.tar.gz
+2026-12-05 14:16 UTC+8 | hzh-mac-b | 安装 | gitleaks 8.30.1 | 官方Release | codex@hzh-mac-b~hzh-mb-m | 校验 SHA-256，落在 ~/.agent-tools/bin。配置全局链式 pre-commit；补扫 8974360..4454d6b 未发现泄漏。https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_darwin_arm64.tar.gz

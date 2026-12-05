@@ -8,7 +8,7 @@
 | 项 | 值 |
 |---|---|
 | 设备 | `hzh-mac-b` |
-| 扫描时间 | 2026-12-05 14:06 UTC+8 |
+| 扫描时间 | 2026-12-05 14:16 UTC+8 |
 | 主机名 | `MacBook-Pro-von-mzh.local` |
 | 脚本 | `env/tools-scan.sh` (v1.8.3) |
 
@@ -17,12 +17,12 @@
 | 工具 | 版本 | 状态 | 路径 | PATH 可见 | 用途 |
 |---|---|---|---|---|---|
 | git | 2.54.0 | ✅ 可用（复用） | /usr/bin/git | 是 | 版本控制 |
-| python | 3.9.6 | ⚠️ 低于基线 3.11 | /usr/bin/python3 | 是 | Python 运行时 |
-| node | - | ❌ 未安装 | - | - | Node 运行时 |
-| npm | - | ❌ 未安装 | - | - | Node 包管理器 |
+| python | 3.11.18 | ✅ 可用（复用） | ~/.agent-tools/bin/python | 否（仅工具区，需新开终端或加 PATH） | Python 运行时 |
+| node | 24.22.3 | ✅ 可用（复用） | ~/.agent-tools/bin/node | 否（仅工具区，需新开终端或加 PATH） | Node 运行时 |
+| npm | 11.19.1 | ✅ 可用（复用） | ~/.agent-tools/bin/npm | 否（仅工具区，需新开终端或加 PATH） | Node 包管理器 |
 | pnpm | - | ❌ 未安装 | - | - | Node 包管理器（可选） |
 | gh | - | ❌ 未安装 | - | - | GitHub CLI（可选） |
-| gitleaks | - | ❌ 未安装 | - | - | 密钥扫描 pre-commit hook |
+| gitleaks | 8.30.1 | ✅ 可用（复用） | ~/.agent-tools/bin/gitleaks | 否（仅工具区，需新开终端或加 PATH） | 密钥扫描 pre-commit hook |
 | jq | 1.7.1-apple | ✅ 可用（复用） | /usr/bin/jq | 是 | JSON 处理（可选） |
 | curl | 8.7.1 | ✅ 可用（复用） | /usr/bin/curl | 是 | 网络请求 |
 | unzip | 6.00 | ✅ 可用（复用） | /usr/bin/unzip | 是 | 解压 |
@@ -33,4 +33,4 @@
 | docker | 29.4.3 | ✅ 可用（复用） | /usr/local/bin/docker | 是 | 容器（可选） |
 | ffmpeg | - | ❌ 未安装 | - | - | 音视频处理（可选） |
 
-> 统计：可用 7 / 未安装 8 / 低于基线 1 ｜ 扫描时间 2026-12-05 14:06 ｜ 设备 `hzh-mac-b`
+> 统计：可用 11 / 未安装 5 / 低于基线 0 ｜ 扫描时间 2026-12-05 14:16 ｜ 设备 `hzh-mac-b`
