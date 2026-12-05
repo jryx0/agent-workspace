@@ -1,6 +1,6 @@
 # Agent Onboarding Prompt: `zhn-docs-kb` & `zhn-docs-std`
 
-> 适用版本：`zhn-docs-kb` v1.0.0 / `zhn-docs-std` v2.0.0（对齐 `global/rules.md` v3.0）。
+> 适用版本：`zhn-docs-kb` v1.1.0 / `zhn-docs-std` v2.0.0（对齐 `global/rules.md` v3.0.7）。
 > 完整安装与多账号细则见同目录 `references/install.md`。
 
 ## 1. Copy-Paste Prompt (Agents With Skill Support)

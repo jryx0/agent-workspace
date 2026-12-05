@@ -34,6 +34,6 @@ bash ~/.agent-shared/env/install-skill.sh --check   # 应全部 [OK]
 | 共享技能副本 | `~/.workbuddy/skills/` 等 | 机器级（按 OS 用户） | 只装一次，多账号共用；注意企业策略可能停用用户级技能或与云市场撞名 |
 | 身份与私有记忆 | `~/.workbuddy/user-<id>-*/` | **账号级** | **严禁跨账号复制**（`[spec/accounts.md#S3.8f]`） |
 | 凭证与连接器 | `config/`、`mcp.json`、`~/.lark-cli/` | 机器/软件级 | 仅「同设备 + 同 Agent 软件 + 同主体」可共用，**严禁跨设备或跨软件复制**（`S3.8g`） |
-| 规范与文档原件 | `~/.agent-shared/`、`~/.agent-docs/` | 与账号无关 | Git / 统一同步工具 |
+| 规范与文档原件 | `~/.agent-shared/`、`~/.agent-docs/` | 与账号无关 | 各自独立的 Git 仓，均双远端推送 |
 
 切换账号后跑 `install-skill.sh --check` 并让 Agent 报出版本号即完成验证。

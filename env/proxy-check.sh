@@ -3,6 +3,7 @@
 #
 # 用法：bash ~/.agent-shared/env/proxy-check.sh [--quiet]
 #   --quiet  仅输出提醒项与结论，省略明细
+#   PROXY_CHECK_REPO=<仓库根>  核对其他双远端仓（如 ~/.agent-docs），缺省为 ~/.agent-shared
 # 退出码：0 = 符合预期；1 = 存在需提醒人类的异常项（脚本本身不阻塞、不改任何配置）
 #
 # 设计约束：只读、不改 git 配置、不写仓库、不下载、不启动任何进程、单次探测有超时。
@@ -11,7 +12,7 @@
 
 set -u
 
-SHARED="${HOME}/.agent-shared"
+SHARED="${PROXY_CHECK_REPO:-${HOME}/.agent-shared}"
 QUIET=0
 [ "${1:-}" = "--quiet" ] && QUIET=1
 REMIND=0
@@ -56,7 +57,7 @@ if [ -d "$SHARED/.git" ]; then
   LOCAL="$(git -C "$SHARED" rev-parse --short HEAD 2>/dev/null || echo '?')"
   say "本地 HEAD              : $LOCAL"
   for R in origin backup; do
-    OUT="$(timeout 15 git -C "$SHARED" ls-remote "$R" refs/heads/main 2>/dev/null || true)"
+    if OUT="$(timeout 15 git -C "$SHARED" ls-remote "$R" refs/heads/main 2>/dev/null)"; then REACH=1; else REACH=0; OUT=""; fi
     RH="$(printf '%s' "$OUT" | cut -c1-7)"
     if [ -n "$RH" ]; then
       LOCAL_FULL="$(git -C "$SHARED" rev-parse HEAD 2>/dev/null || true)"
@@ -68,6 +69,8 @@ if [ -d "$SHARED/.git" ]; then
       else
         remind "远端 $R 的 main 为 $RH，本地为 $LOCAL，且不是「本地领先」——可能远端领先或历史分叉：先 git pull --rebase / 报告人类，禁止只推一个远端。"
       fi
+    elif [ "$REACH" -eq 1 ]; then
+      say "远端 $R              : 可达，尚无 main 分支（首次推送）"
     else
       remind "远端 $R 不可达 —— 先查代理软件与 git 代理配置，不要改用临时代理只推另一个远端。"
     fi

@@ -3,18 +3,25 @@
 
 Spec: global/spec/cloud-agent.md#S5.4b / #S5.4e. Stdlib only; runs on a
 terminal relay or inside a human-run Colab notebook after a read-only clone.
-One repo per Drive root; the allowlist lives in env/view-allowlist/<repo>.txt.
-Never deletes or renames anything under the Drive root.
+One repo per target root; the allowlist lives in env/view-allowlist/<repo>.txt.
+An allowlist headed `# filter: docs` also runs env/docs-filter.py (layout.md#S2.3c)
+on every file before anything is written; the same command publishes the
+agent-docs NAS mirror (`--dest-root`). Never deletes or renames anything in the target.
 
 Example (Colab, after drive.mount and a fresh clone of origin/main):
   python env/view-sync-publish.py --repo agent-workspace \
     --drive-root "/content/drive/MyDrive/agent-workspace" \
     --by colab --publisher "human@colab~<account>#<run-id>"
+Example (agent-docs; rules and suspended state come from the shared repo):
+  python ~/.agent-shared/env/view-sync-publish.py --repo agent-docs \
+    --repo-dir ~/.agent-docs --shared-dir ~/.agent-shared \
+    --dest-root <docs view or NAS mirror root> --by terminal --publisher <signature>
 """
 import argparse
 import datetime as dt
 import fnmatch
 import hashlib
+import importlib.util
 import os
 import re
 import subprocess
@@ -56,7 +63,7 @@ def load_allowlist(path, repo):
     with open(path, encoding="utf-8") as f:
         for line in f:
             line = line.strip()
-            m = re.match(r"^#\s*(repo|approval):\s*(.+)$", line)
+            m = re.match(r"^#\s*(repo|approval|filter):\s*(.+)$", line)
             if m:
                 meta[m.group(1)] = m.group(2).strip()
             elif line and not line.startswith("#"):
@@ -65,15 +72,54 @@ def load_allowlist(path, repo):
         die("allowlist repo=%r does not match --repo %r" % (meta.get("repo"), repo))
     if not meta.get("approval", "").startswith("approved"):
         die("allowlist approval is %r; a human must approve it before publishing" % meta.get("approval"))
+    if meta.get("filter", "docs") != "docs":
+        die("allowlist filter %r is unknown" % meta.get("filter"))
     if not patterns:
         die("allowlist has no patterns")
-    return patterns
+    return patterns, meta.get("filter")
+
+
+def glob_parts(parts, pats):
+    """Glob per path segment: `*` never crosses `/`; `**` spans zero or more segments."""
+    if not pats:
+        return not parts
+    if pats[0] == "**":
+        return any(glob_parts(parts[i:], pats[1:]) for i in range(len(parts) + 1))
+    return bool(parts) and fnmatch.fnmatchcase(parts[0], pats[0]) and glob_parts(parts[1:], pats[1:])
 
 
 def seg_match(path, pattern):
-    """Glob per path segment: `*` never crosses `/`."""
-    ps, qs = path.split("/"), pattern.split("/")
-    return len(ps) == len(qs) and all(fnmatch.fnmatchcase(a, b) for a, b in zip(ps, qs))
+    return glob_parts(path.split("/"), pattern.split("/"))
+
+
+def docs_filter_check(repo_dir, commit, entries):
+    """Run the agent-docs three-layer filter on the files about to be published."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "docs-filter.py")
+    if not os.path.isfile(path):
+        die("docs filter not found next to this script: %s" % path)
+    spec = importlib.util.spec_from_file_location("docs_filter", path)
+    df = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(df)
+
+    def show(name):
+        ref = "%s:%s" % (commit, name)
+        return git(repo_dir, "show", ref, binary=True).decode("utf-8", "replace") \
+            if git_ok(repo_dir, "cat-file", "-e", ref) else None
+
+    ignore_text = show(df.IGNORE_FILE)
+    problems = [(df.IGNORE_FILE, v) for v in df.check_config(ignore_text, show(".gitignore"))]
+    try:
+        rules = df.parse_ignore(ignore_text)
+    except ValueError as e:
+        die(str(e))
+    for rel, obj in entries:
+        size = int(git(repo_dir, "cat-file", "-s", obj))
+        problems += [(rel, v) for v in df.check_entry(
+            rel, size, lambda o=obj: git(repo_dir, "cat-file", "blob", o, binary=True), rules)]
+    if problems:
+        for rel, v in problems[:20]:
+            sys.stderr.write("[view-sync] docs-filter %s: %s\n" % (rel, v))
+        die("docs filter blocked %d finding(s); nothing was published" % len(problems))
 
 
 def denied(path):
@@ -137,15 +183,19 @@ def write_text(path, text):
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="backslashreplace")
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--repo", required=True, help="registered repo name; one Drive root per repo")
     p.add_argument("--repo-dir", default=".", help="clean clone of the repo")
-    p.add_argument("--drive-root", required=True, help="Drive view root for THIS repo only")
+    p.add_argument("--drive-root", "--dest-root", dest="drive_root", required=True,
+                   help="target root for THIS repo only (Drive view or NAS mirror)")
     p.add_argument("--by", required=True, choices=("terminal", "colab"))
     p.add_argument("--publisher", required=True, help="agent@device~account#session or human@colab~<account>#<run-id>")
     p.add_argument("--remote", default="origin")
     p.add_argument("--branch", default="main")
-    p.add_argument("--allowlist", help="default: <repo-dir>/env/view-allowlist/<repo>.txt")
+    p.add_argument("--allowlist", help="default: <shared-dir>/env/view-allowlist/<repo>.txt")
     p.add_argument("--shared-dir", help="agent-workspace clone for rules/suspended (default: --repo-dir)")
     p.add_argument("--local-shared", default="~/.agent-shared", help="terminal only: where memory/.compact-lock is checked")
     p.add_argument("--confirm-no-compaction", action="store_true",
@@ -155,19 +205,20 @@ def main():
     p.add_argument("--no-fetch", action="store_true")
     args = p.parse_args()
 
-    repo_dir = os.path.abspath(args.repo_dir)
-    shared_dir = os.path.abspath(args.shared_dir or repo_dir)
+    repo_dir = os.path.abspath(os.path.expanduser(args.repo_dir))
+    shared_dir = os.path.abspath(os.path.expanduser(args.shared_dir)) if args.shared_dir else repo_dir
     drive_root = os.path.abspath(os.path.expanduser(args.drive_root))
     allowlist = args.allowlist or os.path.join(shared_dir, "env", "view-allowlist", args.repo + ".txt")
     if not os.path.isdir(drive_root):
         die("drive root does not exist: %s" % drive_root)
     real_drive = os.path.realpath(drive_root)
-    for forbidden in (os.path.expanduser("~/.agent-shared"), os.path.expanduser("~/source"), repo_dir, shared_dir):
+    for forbidden in (os.path.expanduser("~/.agent-shared"), os.path.expanduser("~/.agent-docs"),
+                      os.path.expanduser("~/source"), repo_dir, shared_dir):
         fr = os.path.realpath(forbidden)
         if real_drive == fr or real_drive.startswith(fr + os.sep) or fr.startswith(real_drive + os.sep):
             die("drive root overlaps a Git workspace: %s" % forbidden)
 
-    patterns = load_allowlist(allowlist, args.repo)
+    patterns, content_filter = load_allowlist(allowlist, args.repo)
     if not args.no_fetch:
         git(repo_dir, "fetch", "--quiet", args.remote, args.branch)
         if shared_dir != repo_dir:
@@ -195,12 +246,6 @@ def main():
     susp_bytes = git(shared_dir, "show", shared_ref + ":memory/suspended.md", binary=True)
     susp_ids = parse_suspended(susp_bytes.decode("utf-8"))
 
-    lock_before = lock_state(args)
-    now = dt.datetime.now(UTC8).isoformat(timespec="seconds")
-    write_text(view_file, render(candidate, now, args.by, "updating",
-                                 "state: updating\nHEAD: %s\nsync_time: %s\nby: %s\nrepo: %s\n"
-                                 % (candidate, now, args.by, args.repo)))
-
     entries = []
     for rec in git(repo_dir, "ls-tree", "-r", "-z", candidate, binary=True).split(b"\0"):
         if not rec:
@@ -213,6 +258,14 @@ def main():
             entries.append((path, obj))
     if not entries:
         die("allowlist matched no files at %s" % candidate)
+    if content_filter == "docs":
+        docs_filter_check(repo_dir, candidate, entries)
+
+    lock_before = lock_state(args)
+    now = dt.datetime.now(UTC8).isoformat(timespec="seconds")
+    write_text(view_file, render(candidate, now, args.by, "updating",
+                                 "state: updating\nHEAD: %s\nsync_time: %s\nby: %s\nrepo: %s\n"
+                                 % (candidate, now, args.by, args.repo)))
 
     published = []
     for path, obj in sorted(entries, key=lambda e: e[0].encode("utf-8")):

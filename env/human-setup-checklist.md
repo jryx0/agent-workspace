@@ -8,7 +8,7 @@
 3. 创建 `~/.agent-tools/{bin,venvs,hooks,mcp,cache,run,backups}`；复制 `env/.gitignore.template` 为共享仓 `.gitignore`；安装 `gitleaks` 到 `~/.agent-tools/bin/` 并配置全局链式 `core.hooksPath` 指向 `~/.agent-tools/hooks`（`[spec/secrets.md#S6.1]`）。
 4. 按 `[spec/layout.md#S2.0b]` 命名本设备并登记至 `memory/devices/_devices.md`，创建 `memory/devices/<device>.md` 填写本机挂载与端口段；在 `env/agents.md` 登记 Agent 名与三段式账号标识（`[spec/accounts.md#S3.8b]`）。
 5. 配置系统计划任务：MCP 自启（`env/start-mcp.sh` / `start-mcp.bat`）、`tmp/` 7 天清理、NAS 夜间冷备（`[spec/backup.md#S5.3]`）。
-6. 配置统一文档同步工具（如 WPS 企业盘）指向 `~/.agent-docs`（或建符号链接），按 `[spec/layout.md#S2.3]` 与 `keys-checklist.md` 管理账号。
+6. 克隆私有文档仓 `agent-docs` 至 `~/.agent-docs`（Gitee `origin` + GitHub `backup`，代理约定同第 1 步），运行 `python ~/.agent-shared/env/docs-filter.py --root ~/.agent-docs --bootstrap` 补齐 `.docs-sync-ignore`、`local-private/` 与提交钩子；NAS 镜像与飞书只作单向只读分发，不配置任何同步客户端（`[spec/layout.md#S2.3]`）。
 7. 对照 `keys-checklist.md` 手动分发本机所需密钥到 `~/.agent-shared/config/`（`[spec/secrets.md#S6]`）。
 8. 配置公开市场 MCP（`env/mcp-config.json`）与定制 MCP（`env/mcp-registry.md`），登记项目仓库与属性表（`env/repos.md`，`[spec/projects.md#S7]`）。
 9. 在 `memory/devices/_devices.md` 指定主设备（月度记忆压缩执行者，`[spec/memory-compaction.md#S3.2]`）。

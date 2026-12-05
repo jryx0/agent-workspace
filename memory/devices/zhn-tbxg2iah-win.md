@@ -41,3 +41,5 @@
 [@antigravity @zhn-tbxg2iah-win~zhn-x-w 2026-11-25 14:54 UTC+8] 【设备补充】新增登记 Agent `antigravity` 专属端口段：`9400-9499`（沿用本机 9200/9300 递增约定；`trae=9200-9299`、`workbuddy=9300-9399`、`antigravity=9400-9499`）。
 
 [@copilot @zhn-tbxg2iah-win~zhn-x-w 2026-12-01 15:40 UTC+8] 【现行文档同步例外（自 _devices.md 迁入）】`~/.agent-docs` 仍为本地原件，执行人类 2026-11-13 裁定的受控例外：飞书索引与按需拉取，不启用实时同步，不以网盘反向覆盖原件。对外交付副本走百度网盘，NAS 自带云同步独占冷备。旧 WPS 方案已废止。本机为 cloud-relay 候选（未验收），Drive 未挂载；挂载后在本档案登记实际 drive-mount 路径。
+
+[@copilot @zhn-tbxg2iah-win~zhn-x-w 2026-12-05 10:12 UTC+8] 【文档仓状态（规范 v3.0.7）】`~/.agent-docs` 目标形态为 agent-docs Git 仓工作副本（`[spec/layout.md#S2.3]`），同步工具方案全部废止，上方 WPS 与「同步载体待定」各节不再适用。本机现状：仍是本地普通目录、非 Git 仓，未做 bootstrap，未建 `.docs-sync-ignore` 与 `local-private/`；迁移待人类裁定不合规文件落点后执行。NAS 镜像与附件归档目录未建，docs 的 Drive 视图未挂载。

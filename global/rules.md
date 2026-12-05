@@ -1,4 +1,4 @@
-# Multi-Device Multi-Agent Collaboration Rules (v3.0.6, 2026-12-05)
+# Multi-Device Multi-Agent Collaboration Rules (v3.0.7, 2026-12-05)
 
 > 适用范围：跨设备（Windows / Linux / Android-Termux / 移动只读端）多 Agent 协同。
 > 唯一权威原件：`~/.agent-shared/global/rules.md` 及其分卷 `global/spec/*.md`（详见 `[spec/governance.md#S9]`）。
@@ -36,7 +36,7 @@
 
 | Scenario | Hard Boundary | Spec File |
 |---|---|---|
-| 目录定位、设备命名、`~/.agent-docs` 同步与 `docs://` 引用 | 禁写死绝对路径；新设备先登记；`~/.agent-docs` 单一原件 | `[spec/layout.md#S2]` |
+| 目录定位、设备命名、`~/.agent-docs` 写入/提交/分发与 `docs://` 引用 | 禁写死绝对路径；新设备先登记；`agent-docs` Git 仓唯一权威，先过三层过滤 | `[spec/layout.md#S2]` |
 | 月度或人类指定记忆压缩、归档清理、`memory/.compact-lock` | 压缩是改写记忆唯一例外；仅主设备执行；归档文件只读 | `[spec/memory-compaction.md#S3.2]` |
 | 多 Agent 并发改同一项目、创建/清理 worktree 与 `agent/*` 分支 | `~/.agent-shared` 禁 worktree；禁裸 `git config user.*` | `[spec/worktree.md#S3.6]` |
 | 部署、发布、迁移、服务启停、事故回滚 | 默认仅审核方 `workbuddy` 可判部署；push != deploy | `[spec/deploy.md#S3.7]` |
@@ -64,9 +64,9 @@
 | Tier | Path / Medium | Content | Sync Mechanism |
 |---|---|---|---|
 | **S1.1** Shared Workspace | `~/.agent-shared` | 规范、记忆、技能、交接、配置脚本 | Git 双远端（Gitee `origin` + GitHub `backup`） |
-| **S1.2** Active Docs | `~/.agent-docs` | 重要文档原件（≤100MB） | 统一同步工具（详见 `[spec/layout.md#S2.3]`）；飞书仅作单向预览+索引 |
+| **S1.2** Active Docs | `~/.agent-docs` | 文档原件（纯文本，单文件 ≤1MB） | 独立 Git 仓（`agent-docs`）双推（Gitee + GitHub），遵循纯文本/1MB 上限与三层过滤；NAS 与飞书仅作单向只读镜像（详见 `[spec/layout.md#S2.3]`） |
 | **S1.3** Local Tools | `~/.agent-tools` | 依赖 venv、本地二进制、缓存、运行锁/日志 | 不同步（各机按清单构建） |
-| **S1.4** Cold Storage | NAS `Z:\` / `/mnt/nas` + 百度网盘 | 大文件(>100MB)、归档、夜间冷备 | SMB + 夜间单向冷备（`[spec/backup.md#S5.2]`） |
+| **S1.4** Cold Storage | NAS `Z:\` / `/mnt/nas` + 百度网盘 | 大文件(>100MB)、docs 外置附件、归档、夜间冷备 | SMB + 夜间单向冷备（`[spec/backup.md#S5.2]`） |
 | **S1.5** Secrets | `~/.agent-shared/config/` | 私钥、Token、凭据（`.gitignore` 排除） | 人类手动分发（`[spec/secrets.md#S6]`） |
 
 ---
@@ -90,8 +90,8 @@
 - **S3.3a 临时目录**：中间产物放 `~/.agent-shared/tmp/<agent>/[<account>/][<session>/]`（不入 Git）；会话结束即删，系统定期清理超 7 天文件。
 - **S3.3b 文件落点速查**：
   - 规范/记忆/技能/交接/配置脚本 → `~/.agent-shared/`（Git）
-  - 重要文档原件（≤100MB，跨设备查看/编辑）→ `~/.agent-docs/`（`docs://`，命名交 `zhn-docs-std`）
-  - 超大文件(>100MB)/视频/归档 → NAS `docs/`（`nas://`，`[spec/backup.md#S5.2]`）
+  - 文档原件（纯文本白名单，单文件 ≤1MB）→ `~/.agent-docs/`（`agent-docs` Git 仓，`docs://`，命名交 `zhn-docs-std`）
+  - 二进制/超 1MB 附件、大文件、视频、归档 → NAS（`nas://`，`[spec/backup.md#S5.2]`）
   - 临时抓取/中间日志 → `~/.agent-shared/tmp/<agent>/`（用完即清，禁留超 24h 大文件）
   - 密钥/凭据 → `~/.agent-shared/config/`（`[spec/secrets.md#S6]`）
   - 工具/依赖/MCP → `~/.agent-tools/`（`[spec/toolchain.md#S4]`）
