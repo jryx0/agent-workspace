@@ -1,4 +1,4 @@
-> **Source**: `global/rules.md` spec volume (v3.0.9, synced with `rules.md`)
+> **Source**: `global/rules.md` spec volume (v3.0.11, synced with `rules.md`)
 > **Section**: `S5.4` (`S5.4a`, `S5.4b`, `S5.4c`, `S5.4f`)
 > **Trigger**: 云端 Gemini 读取 Drive 视图、写收件箱批次或核验闭环时
 > **Authority**: 与 `rules.md` 同等效力，受 `R4` 保护；修订见 `[spec/governance.md#S9]`。
@@ -12,6 +12,7 @@
 - `<drive-root>/` 对应 `~/.agent-shared/` 根目录，**不是**其中的 `global/`；故规则入口为 `<drive-root>/global/rules.md`，本卷为 `<drive-root>/global/spec/cloud-agent.md`。Drive 根实例在设备表登记；映射文件读不到时按 `S0.1b` 停写，不自建原件。
 - 唯一云端可写区是 `<drive-root>/cloud-inbox/`，`.view-sync.txt` 由终端接力或人类授权的 Colab 发布（`S5.4e`），二者不入 Git。Drive 挂载必须独立于共享仓与项目仓。设备表中以 `cloud-relay=yes`、`drive-mount`、允许清单（`S5.4e` 第 6 条）、验收状态登记接力能力，可有多台。
 - **docs 视图**：文档仓 `agent-docs` 在 Drive 有独立的只读视图根（对应 `~/.agent-docs/`，自带 `repo: agent-docs` 的 `.view-sync.txt`，不设收件箱）。云端不得写入 docs 视图；对文档的任何修改一律投递到共享根的 `cloud-inbox/`（`S5.4c`），由接力机应用。
+- **项目视图**：经人类批准发布源码的项目仓在 Drive 各有独立的只读视图根（自带 `repo: <项目名>` 的 `.view-sync.txt`，不设收件箱；清单与过滤见 `[spec/cloud-relay.md#S5.4e]`）。云端不得写入项目视图；改动以补丁或完整拟替换副本投递到共享根的 `cloud-inbox/`（`target_repo: <项目名>`，`base` 取该项目视图的 `HEAD`）。视图不含二进制、超 1 MB 文件与清单排除的路径，视图中没有不代表仓内不存在。
 - 每个 Drive 根同一时刻仅有**一个人类指定的活跃接力会话**处理批次或回写；换机先停原会话、核实未完成操作并等待同步。`CLAIM` 与 15 秒观察窗口不是分布式锁，`git.lock` 也只保护同机 Git。未确认排他执行不得落地。
 - 首次启用按序验收：Drive 权限与独立目录 -> 允许清单批准 -> 首次标准回写且云端可见 -> Gemini 只读自检简报 -> 指针注入；全部通过后由人类确认，再将 `_devices.md`（`cloud-relay`/验收状态）与 `env/agents.md`（云端身份）改为已启用并在 `memory/org.md` 留痕。未留痕即视为未启用。身份登记不授予认领任务、部署、本地命令或规范修改权限。
 

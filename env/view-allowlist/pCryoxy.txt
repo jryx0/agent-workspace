@@ -1,0 +1,11 @@
+# View allowlist for one target root (spec: global/spec/cloud-relay.md#S5.4e).
+# repo: pCryoxy
+# approval: approved 2026-12-05 by repo owner (recorded by copilot@zhn-tbxg2iah-win~zhn-x-w)
+# filter: source
+# Read-only project source view, published from the pushed default branch only.
+# `filter: source`: secret-like files block the run; binaries and files over 1 MB are left out.
+# Patterns are POSIX paths relative to the repo root; `**` spans directories; `!` lines exclude paths.
+**
+# Generated or bulky files that add nothing to a review.
+!pnpm-lock.yaml
+!crates/tauri-app/gen/schemas/**

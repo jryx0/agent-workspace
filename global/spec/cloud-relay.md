@@ -1,4 +1,4 @@
-> **Source**: `global/rules.md` spec volume (v3.0.9, synced with `rules.md`)
+> **Source**: `global/rules.md` spec volume (v3.0.11, synced with `rules.md`)
 > **Section**: `S5.4d`, `S5.4e`, `S5.4g`
 > **Trigger**: 接力机审核云端批次并推 Git、执行 Git -> Drive 回写或 docs 镜像发布、处理接力故障与回执时
 > **Authority**: 与 `rules.md` 同等效力，受 `R4` 保护；修订见 `[spec/governance.md#S9]`。
@@ -20,10 +20,10 @@
 ### S5.4e Stage 3: Git -> Drive Publish
 1. 仅人类或指定的本机接力会话执行；云端 Gemini 不执行。确认独立挂载、授权允许清单和排他会话，取 `git.lock`、查干净与无压缩锁，先 `git pull --rebase origin main`。候选版本必须是 Gitee 已发布的 `origin/main`，不能导出未推送的本地 HEAD。
 2. 现有状态头的 HEAD 必须等于或是候选 commit 的祖先（`git merge-base --is-ancestor <view-HEAD> <candidate>`）；未知、分叉或旧视图无法识别先停，首次初始化由人类确认。与云端确认无正在编写的批次，再写 `state=updating` 并确认云端可见；不能仅依赖 Drive 同步顺序。
-3. 按批准的路径清单单向复制候选 commit 中的文件到 Drive 视图，逐文件审核可出仓性。排除 `config/`、`tmp/`、`.git/`、`cloud-inbox/`、本机锁/日志、项目源码及敏感内容，不同步未追踪文件。不传播删除，不用镜像删除参数；被移除的路径从新清单排除，云端忽略残留旧副本。
+3. 按批准的路径清单单向复制候选 commit 中的文件到 Drive 视图，逐文件审核可出仓性。排除 `config/`、`tmp/`、`.git/`、`cloud-inbox/`、本机锁/日志及敏感内容，不同步未追踪文件；项目源码只按第 6 条经批准的项目清单发布。不传播删除，不用镜像删除参数；被移除的路径从新清单排除，云端忽略残留旧副本。
 4. 核对远端可见文件/hash、再次检查本机 `.compact-lock`、按同一 commit 解析 `suspended.md` 紧凑状态，最后发布 `S5.4b` 完整状态头。发布中断、锁出现或无法确认 Drive 可见性时保持 `updating`/`blocked`，不得标 `ready`。本地落盘不等于 Drive 同步完成。
 5. **Colab 回写（仅人类执行）**：人类可在本人 Google 账号中运行经审核的 Colab 笔记本，从 Gitee 只读全新克隆已发布的 `origin/main`，按步骤 2-4 发布；状态行与头写 `by=colab` / `by: colab`，`publisher` 写 `human@colab~<account>#<run-id>`。该运行视为该 Drive 根的唯一活跃会话，与终端接力互斥；笔记本及凭据不放入 Drive 视图或 Git，凭据只存 Colab Secrets 且仅限只读。禁止 commit、push、读写 `cloud-inbox/`，也禁止删除或将 Drive 文件移入回收站（`R3`）。Colab 无法检查终端本机 `.compact-lock`：仅当执行人当场确认各终端都没有在压缩或接力时，才可写 `compact_lock: clear`，否则写 `unknown`，云端据此只读。Gemini 不得启动或代跑该笔记本（`S5.4a`）。
-6. **发布工具与多仓隔离**：终端与 Colab 统一用 `env/view-sync-publish.py`（仅标准库）执行步骤 2-4，不另写格式；笔记本只做挂载、只读克隆并调用该脚本。一个仓对应一个独立 Drive 根、一份 `.view-sync.txt`（`repo` 字段）和一份允许清单 `env/view-allowlist/<repo>.txt`（头注 `repo:` 与 `approval:`，人类标 `approved` 前脚本拒绝发布）；`repo` 不符、清单缺失或视图头属于他仓即阻断，禁止多仓共用 Drive 根或清单。共享仓 `suspended`/`rules_version` 一律取自共享仓 `origin/main`；项目仓默认无清单，即不发布源码，开放须人类另行批准。文档仓 `agent-docs` 用独立 docs 视图根与清单 `env/view-allowlist/agent-docs.txt`（头注 `filter: docs`），发布前脚本对每个文件执行 `[spec/layout.md#S2.3c]` 三层过滤，任一命中即整次不发布。
+6. **发布工具与多仓隔离**：终端与 Colab 统一用 `env/view-sync-publish.py`（仅标准库）执行步骤 2-4，不另写格式；笔记本只做挂载、只读克隆并调用该脚本。一个仓对应一个独立 Drive 根、一份 `.view-sync.txt`（`repo` 字段）和一份允许清单 `env/view-allowlist/<repo>.txt`（头注 `repo:` 与 `approval:`，人类标 `approved` 前脚本拒绝发布）；`repo` 不符、清单缺失或视图头属于他仓即阻断，禁止多仓共用 Drive 根或清单。共享仓 `suspended`/`rules_version` 一律取自共享仓 `origin/main`；项目仓无清单即不发布；人类批准后，可为 `env/repos.md` 登记的项目在共享仓建清单（头注 `filter: source` 与 `approval: approved`），把该项目已推送默认分支的源码发布到它独立的只读视图根。发布时含凭据特征的文件（密钥类文件名，或令牌、私钥内容）阻断整次发布，二进制与超 1 MB 文件自动略过，清单中 `!` 开头的行用于排除路径。未入共享仓或未标 `approved` 的临时清单不得用于发布，已用临时清单发布的视图须以正式清单重发。项目视图只读：云端改动仍按 `S5.4c` 投递，由接力机按 `S5.4d` 在 `agent/<agent>/<task>` 分支应用。文档仓 `agent-docs` 用独立 docs 视图根与清单 `env/view-allowlist/agent-docs.txt`（头注 `filter: docs`），发布前脚本对每个文件执行 `[spec/layout.md#S2.3c]` 三层过滤，任一命中即整次不发布。
 
 ### S5.4g Failure, Receipts & Recovery
 - 结果：`applied` / `partial` / `rejected` / `duplicate` / `partial-sync`，另可用 `blocked` 表示尚未落地。`partial` 只说明中断后确有部分本地落地，不授权按文件跳过审核；审核不通过不应用整批。`partial-sync` 表示要求的远端未全部确认；Drive 发布是否完成另列字段，不混入 Git 成功状态。

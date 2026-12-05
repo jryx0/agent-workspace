@@ -6,7 +6,9 @@ terminal relay or inside a human-run Colab notebook after a read-only clone.
 One repo per target root; the allowlist lives in env/view-allowlist/<repo>.txt.
 An allowlist headed `# filter: docs` also runs env/docs-filter.py (layout.md#S2.3c)
 on every file before anything is written; the same command publishes the
-agent-docs NAS mirror (`--dest-root`). Never deletes or renames anything in the target.
+agent-docs NAS mirror (`--dest-root`). `# filter: source` is for project repos:
+secret-like files block the run, binaries and files over 1 MB are left out.
+Allowlist lines starting with `!` exclude paths. Never deletes or renames anything in the target.
 
 Example (Colab, after drive.mount and a fresh clone of origin/main):
   python env/view-sync-publish.py --repo agent-workspace \
@@ -59,24 +61,26 @@ def sha256(data):
 def load_allowlist(path, repo):
     if not os.path.isfile(path):
         die("allowlist not found: %s (each repo needs its own approved list)" % path)
-    meta, patterns = {}, []
+    meta, patterns, excludes = {}, [], []
     with open(path, encoding="utf-8") as f:
         for line in f:
             line = line.strip()
             m = re.match(r"^#\s*(repo|approval|filter):\s*(.+)$", line)
             if m:
                 meta[m.group(1)] = m.group(2).strip()
+            elif line.startswith("!") and len(line) > 1:
+                excludes.append(line[1:].strip())
             elif line and not line.startswith("#"):
                 patterns.append(line)
     if meta.get("repo") != repo:
         die("allowlist repo=%r does not match --repo %r" % (meta.get("repo"), repo))
     if not meta.get("approval", "").startswith("approved"):
         die("allowlist approval is %r; a human must approve it before publishing" % meta.get("approval"))
-    if meta.get("filter", "docs") != "docs":
+    if meta.get("filter", "docs") not in ("docs", "source"):
         die("allowlist filter %r is unknown" % meta.get("filter"))
     if not patterns:
         die("allowlist has no patterns")
-    return patterns, meta.get("filter")
+    return patterns, excludes, meta.get("filter")
 
 
 def glob_parts(parts, pats):
@@ -92,14 +96,55 @@ def seg_match(path, pattern):
     return glob_parts(path.split("/"), pattern.split("/"))
 
 
-def docs_filter_check(repo_dir, commit, entries):
-    """Run the agent-docs three-layer filter on the files about to be published."""
+SOURCE_SECRET_NAMES = (".env*", "*.pem", "*.key", "*.p12", "*.pfx", "*.jks", "*.keystore", "id_rsa*", "id_ed25519*")
+SOURCE_MAX_BYTES = 1024 * 1024
+
+
+def load_docs_filter():
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "docs-filter.py")
     if not os.path.isfile(path):
         die("docs filter not found next to this script: %s" % path)
     spec = importlib.util.spec_from_file_location("docs_filter", path)
     df = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(df)
+    return df
+
+
+def source_filter(repo_dir, entries):
+    """Project source: block on secret-like files, leave out binaries and files over 1 MB."""
+    df = load_docs_filter()
+    kept, skipped, problems = [], 0, []
+    for rel, obj in entries:
+        name = rel.rsplit("/", 1)[-1].lower()
+        hit = next((p for p in SOURCE_SECRET_NAMES if fnmatch.fnmatchcase(name, p)), None)
+        if hit:
+            problems.append((rel, "file name pattern %s" % hit))
+            continue
+        if int(git(repo_dir, "cat-file", "-s", obj)) > SOURCE_MAX_BYTES:
+            skipped += 1
+            continue
+        data = git(repo_dir, "cat-file", "blob", obj, binary=True)
+        if b"\0" in data:
+            skipped += 1
+            continue
+        rules = [rule for rule, rx in df.CONTENT_RULES if rx.search(data)]
+        if rules:
+            problems.append((rel, "content matches " + ", ".join(rules)))
+            continue
+        kept.append((rel, obj))
+    if problems:
+        for rel, v in problems[:20]:
+            sys.stderr.write("[view-sync] source-filter %s: %s\n" % (rel, v))
+        die("source filter blocked %d file(s); remove the secret or exclude the path with `!` in the "
+            "allowlist after review; nothing was published" % len(problems))
+    if skipped:
+        print("[view-sync] source filter left out %d binary or over-1MB file(s)" % skipped)
+    return kept
+
+
+def docs_filter_check(repo_dir, commit, entries):
+    """Run the agent-docs three-layer filter on the files about to be published."""
+    df = load_docs_filter()
 
     def show(name):
         ref = "%s:%s" % (commit, name)
@@ -218,7 +263,7 @@ def main():
         if real_drive == fr or real_drive.startswith(fr + os.sep) or fr.startswith(real_drive + os.sep):
             die("drive root overlaps a Git workspace: %s" % forbidden)
 
-    patterns, content_filter = load_allowlist(allowlist, args.repo)
+    patterns, excludes, content_filter = load_allowlist(allowlist, args.repo)
     if not args.no_fetch:
         git(repo_dir, "fetch", "--quiet", args.remote, args.branch)
         if shared_dir != repo_dir:
@@ -254,8 +299,10 @@ def main():
         mode, kind, obj = meta.split()
         if kind != "blob" or mode in ("120000", "160000") or denied(path):
             continue
-        if any(seg_match(path, pat) for pat in patterns):
+        if any(seg_match(path, pat) for pat in patterns) and not any(seg_match(path, pat) for pat in excludes):
             entries.append((path, obj))
+    if content_filter == "source":
+        entries = source_filter(repo_dir, entries)
     if not entries:
         die("allowlist matched no files at %s" % candidate)
     if content_filter == "docs":
