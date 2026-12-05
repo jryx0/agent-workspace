@@ -20,7 +20,7 @@
 | zhn-x-w | WorkBuddy 个人版等终端平台 | zhn | workbuddy, trae, copilot, antigravity | zhn-tbxg2iah-win | L1 v3.0 模板；各平台新会话验收待核实 | 与 zhn3b-x-w 同一主体；只在同机同软件内共用 | 已启用；2026-11-04 |
 | zhn3b-x-w | WorkBuddy 企业/团队版 | 与 zhn 同一信任域 | workbuddy, trae | zhn-tbxg2iah-win | L1 v3.0 模板；新会话验收待核实 | 人类已批准同机 WorkBuddy 两账号共用，不跨软件 | 已启用；2026-11-12 |
 | zhn-g-c | Gemini Cloud | zhn | gemini | gemini-cloud | 待配置规范指针与 R1-R5 并验收 | 不与终端共用凭据、登录态或连接器授权 | 已登记，未启用；Drive 与接力未验收 |
-| hzh-mb-m | Codex macOS | hzh | codex | hzh-mac-b | L1 前置说明由人类粘贴，待验收 | 本机同软件同主体；不跨设备或软件复制 | 已登记；2026-12-05 |
+| hzh-mb-m | Codex macOS | hzh | codex | hzh-mac-b | L1 加本机路径映射前缀，置于 ~/.codex/AGENTS.md；T0、T2 已验收（2026-12-05），T1.5 待补验 | 本机同软件同主体；不跨设备或软件复制 | 已登记；2026-12-05 |
 
 ## Naming Summary
 

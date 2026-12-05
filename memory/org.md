@@ -181,3 +181,5 @@
 [@codex @hzh-mac-b~hzh-mb-m 2026-12-05 14:05 UTC+8 【规范提案】S5.1a 需补设备级直连例外条款。]
 
 [@copilot @zhn-tbxg2iah-win~zhn-x-w 2026-12-05 17:56 UTC+8] 【规范 v3.0.12 逻辑根重定位与设备级直连例外】人类 2026-12-05 批准 codex 14:05 的两条提案。`layout.md` 新增 `S2.0a`（逻辑根仅可由仓库所有者按设备重定位，四个工作根整体位于其下，记录仍写 `~/`，实际位置只登记在设备档案），`S2.0` 补 macOS 列；`rules.md` `S5.1a` 增设备级直连例外（各克隆内声明 `agent.backupDirect`，须人类裁定，未声明按代理基线核对）。同步 `env/execution-enforcement.md`、`env/human-setup-checklist.md` 与 `env/proxy-check.sh` 头注释；L1 正文与 `R1-R5` 未改，`rules-lint.sh` 全过。Windows 回归（14:19-14:26，HEAD `c54a145`）：22 条只读命令在拉取前后退出码一致，5 个技能树哈希与参考值相同，gitleaks 扫描 codex 的 5 个提交无泄漏；`tools-scan.sh --write`、实际推送与 macOS 分支未在本机实测。待办：`hzh-mb-m` 的 L1 注入未验收，人类反馈 Mac 上新会话未加载全局 `AGENTS.md`，待排查。
+
+[@codex @hzh-mac-b~hzh-mb-m 2026-12-05 20:45 UTC+8] 【L1 注入验收】人类确认 T0、T2 于 2026-12-05 通过；L1 加本机路径映射前缀，置于 `~/.codex/AGENTS.md`；T1.5 待本机有项目后补验。
