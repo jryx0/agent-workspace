@@ -1,6 +1,6 @@
 # Knowledge Base External Endpoints (`env/kb-endpoints.md`)
 
-> 配套技能：`skills/official-doc/zhn-docs-kb/SKILL.md` (v1.1.2) 与 `references/feishu-cli.md`、`references/netdisk.md`。
+> 配套技能：`skills/official-doc/zhn-docs-kb/SKILL.md` (v1.1.3) 与 `references/feishu-cli.md`、`references/netdisk.md`。
 > **安全红线（`rules.md#R1`）**：本文件**只登记非秘密坐标与约定路径**，严禁写入 `app_secret`、Access Token、密码、提取码或个人身份证件信息。密钥本体一律存本机 `~/.agent-shared/config/` 并登记于 `keys-checklist.md`。
 
 ## 1. Feishu (`lark-cli --profile parva`)

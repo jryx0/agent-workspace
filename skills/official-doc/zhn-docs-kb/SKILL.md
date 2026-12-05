@@ -2,15 +2,15 @@
 name: zhn-docs-kb
 description: "多 Agent 文档知识库的分层存储、分流判断、agent-docs Git 仓写入/提交/双推与三层过滤、NAS/飞书单向只读分发、多维表格索引、百度网盘对外交付与墓碑删除规范。命名委派 zhn-docs-std。按需加载 references/ 细则。"
 agent_created: true
-version: 1.1.2
+version: 1.1.3
 metadata:
   source: "~/.agent-shared/skills/official-doc/zhn-docs-kb/SKILL.md"
   install: "bash ~/.agent-shared/env/install-skill.sh zhn-docs-kb"
 ---
 
-# zhn-docs-kb — 多 Agent 文档知识库操作规范 (v1.1.2)
+# zhn-docs-kb — 多 Agent 文档知识库操作规范 (v1.1.3)
 
-> 上位规范：`~/.agent-shared/global/rules.md` (v3.0.9, `[spec/layout.md#S2.3]`, `[spec/backup.md#S5.2]`, `[spec/cloud-agent.md#S5.4]`, `R1-R5`)。条款以分卷为准，本文件只写操作步骤。
+> 上位规范：`~/.agent-shared/global/rules.md` (v3.0.10, `[spec/layout.md#S2.3]`, `[spec/backup.md#S5.2]`, `[spec/cloud-agent.md#S5.4]`, `R1-R5`)。条款以分卷为准，本文件只写操作步骤。
 > 命名强制委派：`zhn-docs-std` (v2.0.0)；外部端点/索引表坐标见 `env/kb-endpoints.md`（本文件不含实例坐标或秘密）。
 > **按需扩展文档**（仅涉及对应场景时再读）：
 > - 飞书 `lark-cli` 安装、命令映射、全量同步与踩坑 → `references/feishu-cli.md`
@@ -25,7 +25,7 @@ metadata:
 |---|---|---|---|---|
 | 共享仓层 | `~/.agent-shared` | Git 路径 | 规范/技能/记忆/配置，Git 双远端，**绝不上云盘/飞书** | 原件 |
 | 活跃文档层 | `~/.agent-docs` | `docs://<相对路径>` | 独立私有 Git 仓 `agent-docs` 的工作副本，只收**白名单格式的原件**（文本、脚本、图片、`.pdf`、Office 文档；单文件不超过 1 MB）；Gitee `origin` + GitHub `backup` 双推，坐标见 `env/kb-endpoints.md` | **唯一权威源** |
-| 本地私密层 | `~/.agent-docs/local-private/` 及 `.docs-sync-ignore` 所列路径 | 不对外引用 | 仅留本机，**不进 Git、不分发、不上云** | 本机原件 |
+| 本地私密层 | `~/.agent-docs/local-private/` 及 `.docs-sync-ignore` 所列路径 | `docs://local-private/<相对路径>`（仅本机可解析） | 仅留本机，**不进 Git、不分发、不上云** | 本机原件 |
 | 在线预览层 | 飞书云空间 | `feishu://<token>` | **Git -> 飞书单向只读预览副本**（经 `lark-cli --profile parva`）；`.md` 导入为 `docx` 在线可读，其他白名单格式原格式上传 | 仅派生副本 |
 | 索引层 | 飞书多维表格 | `kb://` | 统一元数据检索索引 + 版本戳 + 墓碑（`~/.agent-docs/kb/` 仅离线回退，禁双写） | 索引 |
 | 对外交付层 | 百度网盘（MCP） | `pan://<相对路径>` | **仅对外交付副本**（`purpose=delivery`），默认不生成分享链接 | 仅副本 |
@@ -45,7 +45,7 @@ metadata:
 1. **密级 `secret`**（或命中同目录 `secret-exclude.txt`）→ 仅留本机安全位置，**禁上飞书/网盘、禁分享**，终止并提示人类。
 2. 属于 `~/.agent-shared` → 仅 Git 双远端，不上云。
 3. 白名单外的文件（`.zip/.7z/.mp4`、可执行文件等）与超 1 MB 文件 → 不入 `agent-docs` 仓：附件存 NAS `docs-assets/` 并在 Markdown 写 `附件位置：nas://docs-assets/<相对路径>`；超大文件/视频走 NAS `docs/`（`[spec/backup.md#S5.2]`）。
-4. 含口令、凭据等敏感文件与人类指定仅留本机的私密文档 → 统一放 `~/.agent-docs/local-private/`，不提交、不分发；不要为单个敏感文件另加忽略行。
+4. 含口令、凭据等敏感文件与人类指定仅留本机的私密文档 → 统一放 `~/.agent-docs/local-private/`，不提交、不分发；不要为单个敏感文件另加忽略行。放入或移入后，**必须在所属主文件中写一行** `私密文件位置：docs://local-private/<相对路径>（仅本机，不同步）`，只标位置、不摘录内容。
 5. Agent 产出文档 / 人类指定文档（白名单格式）→ 落盘 `~/.agent-docs`（命名调用 `zhn-docs-std`），按 `K4.1` 提交并双推。
 6. **需在线阅读 / 纳入统一检索** → 从已推送的提交单向分发到飞书只读预览副本 + 登记多维表格索引（见 `K4.2` 与 `references/feishu-cli.md`）。不可在线阅读的脚本/配置类文件（`.sh/.py/.ps1/.yml/Dockerfile` 等）默认不上飞书，除非人类明确指令。
 7. **需对外交付** → 上传百度网盘交付副本（`purpose=delivery`，单文件或批量均见 `references/netdisk.md`），默认不建分享链接。
@@ -56,6 +56,7 @@ metadata:
 
 - 进入 `~/.agent-docs` 的主文件、批次目录、整理操作一律委派 `zhn-docs-std` v2.0.0；调用时若已查多维表格/同目录，向其提供既用类型标签以便复用。
 - 上传飞书/网盘的副本沿用原件文件名与相对路径；跨文档引用一律用 `docs://`、`feishu://`、`pan://`、`nas://`、`kb://`，禁写本机绝对路径。
+- 主文件引用不入仓的文件用固定行：外置附件写 `附件位置：nas://docs-assets/<相对路径>`，本机私密文件写 `私密文件位置：docs://local-private/<相对路径>（仅本机，不同步）`；被引用文件移动时同步更新这一行。
 
 ---
 
