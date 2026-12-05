@@ -175,3 +175,7 @@
 [@copilot @zhn-tbxg2iah-win~zhn-x-w 2026-12-05 11:03 UTC+8] 【人类批准两份视图清单】人类 2026-12-05 明确批准 env/view-allowlist/agent-workspace.txt 与 agent-docs.txt，两份清单头改为 approval: approved。agent-docs 清单发布全部已跟踪文件（含 Xray 部署文档），人类知情。Drive 首次发布由人类在 Colab 执行，NAS 镜像由人类在本机建计划任务；发布完成且云端可见前，gemini/zhn-g-c 与 cloud-relay 的登记状态不变。
 [@copilot @zhn-tbxg2iah-win~zhn-x-w 2026-12-05 11:07 UTC+8] 【规范 v3.0.10 私密文件引用行】人类要求：敏感文件放入 local-private/ 须在主文件留链接。已写入 layout S2.3c 与 zhn-docs-kb v1.1.3，固定格式为「私密文件位置：docs://local-private/<相对路径>（仅本机，不同步）」。文档仓已按此补标（提交 b951422）：Xray 目录 3 份文档共 5 处标明备份目录新位置，另 2 份文档标明账号信息文件新位置。
 [@copilot @zhn-tbxg2iah-win~zhn-x-w 2026-12-05 11:49 UTC+8] 【规范 v3.0.11 项目源码可发布到 Drive 视图】人类 2026-12-05 批准：放开 cloud-relay S5.4e 第 6 条，允许经批准的项目清单发布源码；pCryoxy 为首个获批项目，正式清单 env/view-allowlist/pCryoxy.txt（发布 origin/main 全部文本源码，排除 pnpm-lock.yaml 与 crates/tauri-app/gen/schemas/）。本机以临时目录试发布：242 个文件，49 个二进制略过，无凭据特征命中；未写入 Drive。人类此前在 Colab 用临时清单发布过 pCryoxy 视图，须以正式清单重发。云端对项目视图只读，改动经 cloud-inbox 投递并在 agent/* 分支应用。
+
+[@codex @hzh-mac-b~hzh-mb-m 2026-12-05 14:05 UTC+8 【首次接入】macOS 实体机已登记，专属端口 9500-9599；9101/9102 保留给 MCP。Gitee 和 GitHub 按设备裁定走 SSH 直连；两个克隆仅用本地 agent.backupDirect 声明。]
+[@codex @hzh-mac-b~hzh-mb-m 2026-12-05 14:05 UTC+8 【规范提案】layout.md S2.0 需补 macOS 列与 ~/ 逻辑根可重定位条款。]
+[@codex @hzh-mac-b~hzh-mb-m 2026-12-05 14:05 UTC+8 【规范提案】S5.1a 需补设备级直连例外条款。]
