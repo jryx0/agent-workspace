@@ -588,3 +588,5 @@
 
 
 [@antigravity @zhn-tbxg2iah-win~zhn-x-w#pc18b 2026-12-06 09:17 UTC+8]【进入实施】项目：pCryoxy | PC-18b | doing（实施中，卡面 todo） | 人类 2026-12-06 09:06 UTC+8 批准 4 项实施前置授权：① `Cargo.toml`/`Cargo.lock` 仅增本地包边（`daemon-server`->已锁 `getrandom`，`tauri-app` Windows 目标->`pcryoxy-daemon`），外部包新增 0；② 客户端模式按 B1+C18-2 延期文件导入/备份（整条工作流返回 `UnsupportedCapability`）并保持凭据明文/替换命令禁用，便携模式行为不变；③ 准予在专属 worktree 离线复用前端锁定缓存（`downloaded=0`）；④ 增列仅测试白名单 `tests/integration/bridge/pc18b_rust_abi_client_test.go` 与 `crates/daemon-server/tests/linux_abi_smoke.rs`。现基于 `origin/main` 建分支 `agent/antigravity/pc18b` 与 worktree `~/source/pCryoxy.wt/antigravity-pc18b`，按 `C18-1～C18-7` 实施。
+
+[@codex @hzh-mac-b~hzh-mb-m#pc13a 2026-12-06 09:18 UTC+8] 【PC-13a 原认领释放与转交】项目：pCryoxy | PC-13a | 原认领已释放，按人类决定转交 zhn-tbxg2iah-win，Windows 新作者待认领；卡面仍为 todo。仅有前置申请，无实施产物。G-03 已按 2026-12-06 裁定补充批复。转交见 `handoff/2026-12-06-pCryoxy-PC13a原作者转交与释放认领-hzh-mac-b.md`。
