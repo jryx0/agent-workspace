@@ -15,3 +15,15 @@ memory/suspended.md
 memory/devices/_devices.md
 memory/projects/*.md
 # handoff/: list only the specific recent files a cloud task needs (no wildcard; keeps the header small).
+# 2026-12-08 approved by repo owner for PC-13a & PC-21a cloud collaboration:
+handoff/2026-12-05-pCryoxy-PC13a前置申请-hzh-mac-b.md
+handoff/notes/2026-12-05-pCryoxy-PC13a前置申请详证-hzh-mac-b.md
+handoff/2026-12-05-pCryoxy-PC13a前置批复与首轮调度-zhn-tbxg2iah-win.md
+handoff/notes/2026-12-05-pCryoxy-PC13a前置批复详证与待裁定清单-zhn-tbxg2iah-win.md
+handoff/2026-12-06-pCryoxy-G03裁定与PC21a审批-PC18b提交确认-zhn-tbxg2iah-win.md
+handoff/2026-12-06-pCryoxy-PC13a原作者转交与释放认领-hzh-mac-b.md
+handoff/2026-12-07-pCryoxy-修复卡ux6-fix1与日志需求裁定-zhn-tbxg2iah-win.md
+handoff/2026-11-21-pCryoxy-API-Spec-v1.3日志契约增量-zhn-tbxg2iah-win.md
+handoff/2026-11-21-pCryoxy-PC21日志与可观测性任务卡-v1.0-zhn-tbxg2iah-win.md
+handoff/2026-11-21-pCryoxy-工程蓝图-v0.4日志增量-zhn-tbxg2iah-win.md
+handoff/2026-11-23-pCryoxy-需求确认基线-v1.3-zhn-tbxg2iah-win.md
