@@ -92,3 +92,5 @@
 | hzh-mac-b | `memory/devices/tools-hzh-mac-b.md` | 2026-12-05 14:16 UTC+8 | macOS 工具区安装，详见 Sec 5 |
 
 > 新设备接入时：先在此表追加一行，再执行 `AGENT_DEVICE=<设备名> bash env/tools-scan.sh --write`，最后提交并 `git sync`。
+
+2026-12-09 | hzh-mac-b | 安装（Agent 工具区及项目本地） | rustup 1.29.3 / Rust 1.100.0（cargo、rustfmt、Clippy） / pnpm 12.21.0 | 官方发布与锁文件 | codex@hzh-mac-b~hzh-mb-m | PC-21a，官方 SHA-256 核验，现有 Node 复用；Rust 与包缓存限工具区，前端依赖限项目本地。
