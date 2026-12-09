@@ -20,10 +20,12 @@ status: doing（B-1 返修送复审）
 Mac 复现原摘要不匹配。使用本机官方 arm64 `libprotoc 29.5`，在提交前后执行以下门禁均为 exit 0，核验 9 份 Proto、3 份 TypeScript 摘要、描述符和 31 个 RPC 方法。
 
 ```sh
-node tools/check-proto.mjs "$HOME/zhanghao/.agent-tools/bin/protoc-29.5-osx-aarch_64/bin/protoc"
+node tools/check-proto.mjs "$PROTOC"
 ```
 
 `cargo fmt --all -- --check`、离线 `generate_types --check` 通过。区间 Gitleaks `f33a471..8656fbb`（1 提交）及 `0245b56..8656fbb`（7 提交）均 0 命中。
+
+`PROTOC` 指向按本机路径映射解析的 `~/.agent-tools/bin/protoc-29.5-osx-aarch_64/bin/protoc`。
 
 ## 未验证
 
