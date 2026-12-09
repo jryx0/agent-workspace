@@ -94,3 +94,5 @@
 > 新设备接入时：先在此表追加一行，再执行 `AGENT_DEVICE=<设备名> bash env/tools-scan.sh --write`，最后提交并 `git sync`。
 
 2026-12-09 | hzh-mac-b | 安装（Agent 工具区及项目本地） | rustup 1.29.3 / Rust 1.100.0（cargo、rustfmt、Clippy） / pnpm 12.21.0 | 官方发布与锁文件 | codex@hzh-mac-b~hzh-mb-m | PC-21a，官方 SHA-256 核验，现有 Node 复用；Rust 与包缓存限工具区，前端依赖限项目本地。
+
+2026-12-09 | hzh-mac-b | 安装（Agent 工具区） | protoc 29.5 macOS arm64 | 官方 Release | codex@hzh-mac-b~hzh-mb-m | PC-21a B-1。`protoc-29.5-osx-aarch_64.zip` 官方发布大小 2,291,540 字节，归档校验与版本验证通过。本地观察 SHA-256 `aa477156c4fe72117a5b81618fe09c12f2ff19cc58a99c85c7b5696abfea66a4`（非官方摘要）。工具位于 `~/.agent-tools/bin/protoc-29.5-osx-aarch_64/bin/protoc`。
