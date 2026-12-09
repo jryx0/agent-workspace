@@ -5,7 +5,7 @@
 | 设备名 | os | 设备简标 | OS 段 | 主设备 | NAS 能力 | 当前备注 |
 |---|---|---|---|---|---|---|
 | zhn-tbxg2iah-win | win | x | w | 是（暂定） | 已挂载 Z: | `~/.agent-docs` 为 agent-docs Git 仓工作副本（2026-12-05 已迁移，见设备档案）。cloud-relay=yes（2026-12-07 S5.4a 验收通过，人类确认）；通道：env/view-sync-publish.py + 本机 gdrive CLI 增量同步（仅只读/建目录/上传/原地更新，禁删），独立暂存无本地挂载重叠；允许清单已批（agent-workspace/agent-docs/pCryoxy） |
-| gemini-cloud | cloud | g | c | 否 | 不可挂载 | g=Gemini；Drive 根=agent-workspace/（映射 ~/.agent-shared/，见 `[spec/cloud-agent.md#S5.4a]`）；docs 只读视图根=agent-docs/（映射 ~/.agent-docs/，云端不可写）；账号 zhn-g-c 已启用（2026-12-07）；不承担本机接力 |
+| gemini-cloud | cloud | g | c | 否 | 不可挂载 | g=Gemini；Drive 根=agent-workspace/（映射 ~/.agent-shared/，见 `[spec/cloud-agent.md#S5.4a]`）；docs 只读视图根=agent-docs/（映射 ~/.agent-docs/，云端不可写）；账号 zhn-g-c 已启用（2026-12-07）；支持 S5.4 项目协同开发（`agent/gemini/*` 分支/PR + Drive `cloud-inbox/` + 对话直出，Drive 视图只读），不承担本机接力 |
 | hzh-mac-b | macos | mb | m | 否 | 未核验 | 实体机；hostname=`macbook-pro-von-mzh.local`；Gitee/GitHub SSH 直连；cloud-relay=no |
 
 ## Cloud Relay Registration

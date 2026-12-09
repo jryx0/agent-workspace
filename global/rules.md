@@ -1,4 +1,4 @@
-# Multi-Device Multi-Agent Collaboration Rules (v3.0.12, 2026-12-05)
+# Multi-Device Multi-Agent Collaboration Rules (v3.0.13, 2026-12-09)
 
 > 适用范围：跨设备（Windows / Linux / Android-Termux / 移动只读端）多 Agent 协同。
 > 唯一权威原件：`~/.agent-shared/global/rules.md` 及其分卷 `global/spec/*.md`（详见 `[spec/governance.md#S9]`）。
@@ -47,7 +47,7 @@
 | 新增项目登记、无 Git 仓/非 `~/source` 项目边界 | 共享仓不同步项目代码；无仓项目禁建占位目录 | `[spec/projects.md#S7]` |
 | 跨项目通用编码与交付底线（编码/行尾/实测/锁文件/契约） | UTF-8 无 BOM+LF；禁目测过关；锁文件同步；契约先审 | `[spec/projects.md#S7.2]` |
 | 规范修订、裁决机制、编号映射与 `rules-lint.sh` 校验 | 仅仓库所有者批准修订；提交前须过 lint | `[spec/governance.md#S9]` |
-| 云端 Agent 经 Drive 交接、终端接力推 Git 与 Git -> Drive 回写 | 云端只新建收件箱批次；终端先拉 Git 再审核应用；`R1-R5` 不豁免 | `[spec/cloud-agent.md#S5.4]`；接力机另读 `[spec/cloud-relay.md#S5.4d]` |
+| 云端 Agent 协同开发、Git 分支/Drive 交接与终端接力回写 | 云端可推 `agent/<agent>/*` 分支/PR 或投递收件箱/直出；禁直推默认分支；终端实测审核后合流；`R1-R5` 不豁免 | `[spec/cloud-agent.md#S5.4]`；接力机另读 `[spec/cloud-relay.md#S5.4d]` |
 
 ### S0.5 Self-Check Discipline
 - **S0.5a** T2 会话在任何写文件、改配置、装依赖、Git 写操作之前，第一个输出必须包含紧凑自检简报（见 `S8.4`）；简报后即可继续，不必等人类确认。
@@ -115,7 +115,7 @@
   - 同机 Git 写操作（commit/pull/push）先取文件锁 `~/.agent-tools/run/git.lock`（等待超 60 秒中止并报告人类）。
 - **S3.5b 全局安装禁令**：严格遵守 `R2`，细则见 `[spec/toolchain.md#S4.4]` 与 `[spec/toolchain.md#S4.5]`。
 - **S3.5c 认领与防撞（项目 + 任务ID）**：
-  - 认领前必查 `memory/suspended.md` 与 `memory/projects/<项目>.md` 任务登记节（按任务 ID 检索全文件）；已有 `doing`/`open` 或 `suspended` 一律不得开工（无论认领者是否为自己）。
+  - 认领前必查 `memory/suspended.md` 与 `memory/projects/<项目>.md` 任务登记节（按任务 ID 检索全文件）；已有 `doing`/`open` 或 `suspended` 一律不得开工（无论认领者是否为自己）；唯一例外：终端认领行显式委派已启用云端协同产出时，云端可在委派范围内开工（`[spec/cloud-agent.md#S5.4a]`）。
   - 认领追加状态行（任务ID、认领者、分支/worktree、时间），完成或放弃追加收尾行，禁改旧行。
   - 跨设备并发认领竞态：若 `git pull --rebase` 后发现已被他人先认领，立即停手报告人类（fail-closed）。
 - **S3.5d 人类操作优先**：遵守 `R3`，修改项目本地目录前若检测到未提交改动或活跃进程，先确认是否人类/他会话占用。

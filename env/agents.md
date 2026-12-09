@@ -10,7 +10,7 @@
 | trae | zhn-tbxg2iah-win | 项目开发与交接 |
 | copilot | zhn-tbxg2iah-win | Copilot SDK in VS Code；开发、规范执行与交接 |
 | antigravity | zhn-tbxg2iah-win | 架构、开发与交接 |
-| gemini | gemini-cloud | Drive 批次产出（S5.4）；已启用（2026-12-07） |
+| gemini | gemini-cloud | 项目协同开发与交付（`agent/gemini/*` 分支/PR、Drive 批次或对话直出，S5.4）；已启用（2026-12-07） |
 | codex | hzh-mac-b | macOS 协作、脚本适配与交接 |
 
 ## Accounts
