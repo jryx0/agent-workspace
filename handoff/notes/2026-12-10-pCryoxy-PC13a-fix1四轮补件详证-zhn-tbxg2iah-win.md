@@ -135,3 +135,85 @@ ALL CHECKS PASSED (exit 0)
 - **订正**：三轮送审提示词曾称「`8656fbb..6e18d7b` 含 15 个 PC-21a 文件，应按 `e19021d..f23c264` 判白名单」。评审独立核对后指出该区间实为 PC-13a 三个白名单文件。该错误表述仅出现在对话提示词中，交接文件本身未含此说法；本轮据此更正。
 - **自省**：本轮第一版「目录已删」用例在旧代码下也通过，属无效对照。原因是注入点同时命中 `read_dir`，错误码与修复版一致。教训：注入必须只落在一个分支上，且要先确认「撤修复后必然失败」再采信结果。
 - 仍不合并 `main`、不修改任务卡状态，卡面保持原状态。
+
+## 6. 门禁补测实测（2026-12-10 13:20–13:35 UTC+8）
+
+初版交接里 Windows 与 WSL 只引用了「作者实测」，评审据此无法复核。本节为人类要求补测后在本机的实跑记录。
+
+### 6.1 Windows（`tools/check-all.ps1`，7 段）
+
+```
+Set-Location C:/Users/Zhn_X/source/pCryoxy.wt/workbuddy-pc13a-fix1   # 集成候选 7050977
+& .\tools\check-all.ps1 -GitRange 8656fbb..7050977
+  [1/7] Checking Rust formatting...                                  OK
+  [2/7] Verifying generated TypeScript DTO contract (zero drift)...  OK
+  [3/7] Running frontend typecheck (including tests/contracts) and Vite build... OK
+  [4/7] Running Clippy across workspace (all targets & features, locked offline)... OK
+  [5/7] Verifying protocol-parser decoupling & running workspace tests... OK
+  [6/7] Verifying Protobuf descriptor and RPC lock...                OK
+  [7/7] Running Gitleaks secret scan...                              OK
+ALL CHECKS PASSED (exit 0).
+EXITCODE=0
+```
+
+`[5/7]` 内各 crate 结果：`contracts/ir` 20、`core-updater` 44、`engine-scheduler` 26＋1 ignored、`daemon-server` 7＋4＋1＋1、`plugin-sdk` 10、`plugin-xray` 69＋6 ignored、`protocol-parser` 29、`runtime-host` 118、`secure-store` 1＋7（Windows 侧 linux_tests 不编译）。
+
+`[6/7]` 输出：`verified 9 proto and 3 TypeScript file digests, descriptor, and 31 RPC methods`。
+`[7/7]`：working-tree / staged 各 0 commits（无差异），区间 `8656fbb..7050977` 扫描 2 commits、245,813 字节，`no leaks found`。
+
+### 6.2 WSL Ubuntu-24.04 原生（`tools/check-all`，6 段 + build-linux）
+
+WSL 内工具盘点：`gitleaks`、`protoc`、`node` 均 MISSING，`cargo`/`rustc` 仅在 `~/.cargo/bin`（需显式加 PATH）；`sudo` 需密码，无法 apt 安装。
+
+`[2/6]` 首次在 `/mnt/c` 下用 `--offline` 失败：`failed to download aead v0.5.2`（WSL 的 `~/.cargo` 无该 crate 缓存）。去掉 `--offline` 后正常拉取并通过。
+
+已通过的段：
+
+```
+[1/6] cargo fmt --all -- --check                       FMT_OK
+[2/6] cargo clippy --workspace --exclude pcryoxy-app
+      --all-targets --all-features -D warnings          0 警告，Finished
+[3/6] protocol-parser 解耦检查                          decoupling OK
+[3/6] cargo test --workspace --exclude pcryoxy-app     全绿，0 失败
+[4/6] generate_types --check ui/src/api/generated.ts    零漂移
+[build-linux]                                           9 产物 SHA256 全 OK
+```
+
+`[3/6]` 各 crate：`contracts/ir` 20、`core-updater` **48**（比 Windows 多 4 个 `#[cfg(unix)]`）、`engine-scheduler` 26＋1 ignored、`daemon-server` 7＋4＋1＋1、`plugin-sdk` 10、`plugin-xray` 69＋6 ignored＋9＋11 ignored、`protocol-parser` 29、`runtime-host` 118、`secure-store` **7＋3 ignored**。
+
+`[build-linux]`（`PCRYOXY_GEO_DIR` 指向 Windows 侧缓存 `geo-20261129235146`）：
+
+```
+libcore_ir.rlib, libplugin_sdk.rlib, libsecure_store.rlib, libprotocol_parser.rlib,
+libplugin_xray.rlib, libengine_scheduler.rlib, libcore_updater.rlib, libruntime_host.rlib,
+pcryoxy-daemon                                       全部 OK（sha256sum -c 通过）
+Verified Geo base: geo-20261129235146-ae3b02e85eb67a54 (9884603 bytes)
+Clean Linux artifacts staged at: ~/pc13a-native/dist/linux-x86_64-unknown-linux-gnu
+```
+
+### 6.3 WSL 未能原生执行的三段及理由
+
+`[5/6]` 前端 typecheck/Vite build、`[6/6]` proto 锁、Gitleaks 扫描需要 Linux 原生 node（含 protoc、gitleaks 二进制）：
+
+- WSL 内无 node；可见的只有 Windows 版 `node.exe`（`/mnt/c/.../node/versions/22.23.4-6/node.exe`），在 Linux 下执行报 `process.platform = win32`，无法驱动 esbuild/rollup 的 Linux 二进制。
+- 无免密 sudo，不能在 WSL 内 apt 安装 node/protoc/gitleaks；按规则未擅自申请权限或安装工具链。
+- 结论：这三段以 §6.1 同一棵树的 Windows 结果为准（该树与原生树内容指纹一致，见 §6.4）。
+
+### 6.4 两棵树的内容指纹对齐
+
+```
+e0a5bacd5aa7db4ec36e0f55901b41551ebb4dea5841c5a60835292f4a6f9471  core_version.rs
+e4d06e8af8e4196a2f46ba4ea9a4c5c9f9dbb50c208ec7bfbb08a134aa7dc4cc  core_version/tests.rs
+e8518b2c455165c7715485c04e40bcfb8fa2b56e902199610769acf6e94a5a78  Cargo.lock
+```
+
+`/mnt/c` 工作树与 `~/pc13a-native` 三处逐字节相同。实测全程 `git status --porcelain` 为空，HEAD 仍为集成候选 `7050977`；补测未改动仓库任何文件。`dist/` 与 `target/` 只存在于 Linux 原生临时树，未进仓库；临时树已清理。
+
+### 6.5 环境限制（重要，影响 WSL 结论适用性）
+
+`secure-store` 的 3 个 `linux_tests` 在 `/mnt/c` 上全部 `PermissionDenied`，失败点统一是 `linux_tests.rs:15` 的 `Linux::initialize(&root)`：
+
+- `/mnt/c` 是 WSL 的 9p 挂载盘，目录模式恒为 `0o777`（实测 `stat` 得 `0o40777`，原生盘为 `0o40755`）；`chmod 600` 在该盘上不生效（实测仍为 `rwxrwxrwx`），原生盘生效。
+- `Linux::check_directory()` 要求祖先目录 `mode & 0o022 == 0`（group/other 无写权限），9p 挂载点必然不满足。
+- **不是代码缺陷**：把整棵树复制到 `~/`（`0o755`/`0o750`）后，同一批用例 **7/7 通过、3 ignored、0 失败**。
+- 因此后续 WSL 实跑一律使用 Linux 原生盘上的副本，不要直接在 `/mnt/c` 上跑 `check-all` 的测试段，否则会把环境限制误判为代码缺陷。

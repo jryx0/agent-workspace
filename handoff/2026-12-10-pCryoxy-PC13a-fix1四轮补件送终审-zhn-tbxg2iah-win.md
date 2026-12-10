@@ -25,12 +25,13 @@ status: ready-for-final-review
 | 白名单 `e19021d..d817473` | 仅 `core_version.rs`、`core_version/tests.rs` |
 | 集成候选相对 `8656fbb` | 同上两文件 + `lib.rs`（`lib.rs` 差异来自主卡 `e19021d`，非本轮返修） |
 
-## 3. 门禁结果
+## 3. 门禁结果（2026-12-10 13:35 本机实测补测）
 
-- `check-all.ps1 -GitRange 8656fbb..7050977` **7/7 exit 0**；Gitleaks 2 commits 无泄漏。
-- Windows `core-updater` **44/44**；`engine-scheduler` 26/26（1 项既有集成测试跳过）。
-- WSL 原生（rustc 1.100.0 / glibc 2.39）`core-updater` **48/48**。
-- 严格 Clippy（all-targets, `-D warnings`）host 与 Android arm64/x86_64 均 0 警告。
+- **Windows** `check-all.ps1 -GitRange 8656fbb..7050977` **7/7 exit 0**（`$LASTEXITCODE=0`），Gitleaks 2 commits 无泄漏，workspace 测试全绿。
+- **WSL Ubuntu-24.04 原生**：`check-all` 可原生执行的段落全通过 —— rustfmt OK、全工作区 Clippy 0 警告、协议解耦 OK、`cargo test --workspace` 0 失败（`core-updater` 48/48、`secure-store` 7/7+3 ignored、`runtime-host` 118/118）、DTO 零漂移 OK、`build-linux` 9 产物 SHA256 全 OK。
+- **WSL 未能原生执行**：前端构建、proto 锁、Gitleaks 三段，因无 Linux 原生 node/protoc/gitleaks 且无免密 sudo 可装（Windows 版 `node.exe` 报 `process.platform=win32`，无法替代）。此三段以 Windows 同一棵树结果为准。
+- 严格 Clippy `-D warnings`：host 与 Android arm64/x86_64 均 0 警告。
+- **环境发现**：`secure-store` 3 个 `linux_tests` 在 `/mnt/c`（9p，`0o777`）失败，根因是 `check_directory()` 要求祖先 `mode & 0o022 == 0`；复制到 Linux 原生盘后 **7/7 通过**，两树指纹一致，属环境限制非代码缺陷（详见详证 §4.2）。
 
 ## 4. Open Items / Next Steps
 
