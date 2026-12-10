@@ -83,3 +83,23 @@
 2. §5 退出码、§6 unit 条件、§7 重试上限是否采纳。
 3. §8 Windows 回归候选清单的增删。
 4. 目标机资料（设备标识、账户与目录归属、回滚方式），以启动 E1/E2/E4 逐项授权。
+
+## 8. 同步过程与 `env/git-sync.sh` 误报风险（需人类裁定）
+
+本轮共享仓提交 `6a9e715e8fd7697665a3daaddc7af7a555ad5b06`，**首次受控执行时双远端未一致**：
+
+- 首次 `bash env/git-sync.sh`（持排他锁）：`proxy-check.sh` 通过，**origin 推送成功**
+  （`4f6f9a3..6a9e715`），但 **backup 推送失败**：
+  `fatal: unable to access 'https://github.com/jryx0/agent-workspace.git/': schannel: failed to receive handshake, SSL/TLS connection failed`。
+  脚本**仍打印「[sync] 双远端推送完成。」并以退出码 0 结束**。
+- 只读复核确认当时 origin = `6a9e715`、backup = `4f6f9a3`（**仅推了一个远端**）。
+- **未改代理、未绕过**，按原流程**原样重跑** `env/git-sync.sh`（同样持排他锁），backup 推送成功
+  （`4f6f9a3..6a9e715`）。最终 origin 与 backup 均为 `6a9e715`，工作区干净。
+
+**误报成因（未修改脚本，仅报告）**：`env/git-sync.sh` 第 43、45 行为
+`git push <remote> --all && git push <remote> --tags`；在 `set -e` 下，
+`&&` 列表中**非末尾命令**失败不会触发退出，因此 `--all` 失败时脚本继续执行并打印成功。
+这与规范「禁止只推一个远端」的核对要求存在偏差 —— **靠脚本退出码判断双远端一致不可靠**。
+
+**建议（待裁定）**：由规范所有者决定是否修正 `env/git-sync.sh`（例如改为逐条判断退出码，
+或推送后用 `ls-remote` 复核两端 SHA）。本会话**未修改** `env/` 下任何脚本。
