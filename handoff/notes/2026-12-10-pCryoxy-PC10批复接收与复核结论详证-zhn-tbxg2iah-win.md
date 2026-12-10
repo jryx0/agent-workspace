@@ -9,10 +9,10 @@ status: approval-received-review-recorded
 
 # PC-10 前置批复接收与复核结论
 
-对应[前置申请](2026-12-10-pCryoxy-PC10前置申请-zhn-tbxg2iah-win.md)（`f3cf024`）与
-[前置批复](2026-12-10-pCryoxy-PC10前置批复-hzh-mac-b.md)（**`45e7a41`**，codex@hzh-mac-b~hzh-mb-m）。
+对应[前置申请](../2026-12-10-pCryoxy-PC10前置申请-zhn-tbxg2iah-win.md)（`f3cf024`）与
+[前置批复](../2026-12-10-pCryoxy-PC10前置批复-hzh-mac-b.md)（**`45e7a41`**，codex@hzh-mac-b~hzh-mb-m）。
 本文件记录批复接收与复核取证的完整结论：**未认领、未建分支/worktree、未改卡面、项目仓零改动**。
-主摘要见 [handoff](2026-12-10-pCryoxy-PC10批复接收与复核结论-zhn-tbxg2iah-win.md)。
+主摘要见 [handoff](../2026-12-10-pCryoxy-PC10批复接收与复核结论-zhn-tbxg2iah-win.md)。
 
 ## 一、批复接收（B-1～B-8）
 
@@ -34,22 +34,25 @@ status: approval-received-review-recorded
 
 1. **双远端基线**：共享仓 Gitee `origin/main` 与 GitHub `backup/main` **实查均为 `3c2a6a9`**（PC-19a 认领提交），`45e7a41` 是它的父提交、已被两端包含。人类所述「均指向 45e7a41」实为「均包含 45e7a41」——**批复本身确实在两端可达**，无缺失；差异仅因 PC-19a 会话在其后 3 分钟推了认领提交。
 2. **PC-10 认领前置全部满足**：总表 `docs/02` 行 98 状态 `todo`；`git ls-remote origin` 无 `*pc10*` 分支；`~/source/pCryoxy.wt/workbuddy-pc10` 不存在；项目记忆无 PC-10 `doing` 认领行；`memory/suspended.md` pCryoxy 0 挂起；基座 `origin/main = 48ed4d0` 未变。
-3. **PC-19a 已于 2026-12-10 18:22 认领为 `doing`**（同设备另一会话，记忆第 679 行，建 `agent/workbuddy/pc19a` 与 worktree `~/source/pCryoxy.wt/workbuddy-pc19a`，HEAD `48ed4d0`）。这命中 B-1 的交叉条款，但**与 B-6 不冲突**：PC-19a 批复 B2=C3 已限定其「先做已获批独占文件与测试夹具」，`service.rs`/`main.rs`/`platform.rs` 的入口归属须两卡先协调。故 B-6 规定的「PC-10 先落骨架 → PC-19a 填 linux」仍然成立。
-4. **接口签名已按 main 核对**：`PlatformExtension::start(self: Box<Self>, context: PlatformContext) -> Call<'static, Result<Box<dyn PlatformSession>, ErrorCode>>`；`run_assembly_with_options(... platform: Option<Box<dyn PlatformExtension>>, ...)` 形参已存在且恒传 `None`；`lib.rs` 现有 `pub mod contract/gateway/ipc/linux_runtime/service`，`storage` 为 `mod`。B-5/B-6 落点与批复一致，无需改签名。
+3. **PC-19a 已于 2026-12-10 18:22 认领为 `doing`**（同设备另一会话，记忆第 679 行，建 `agent/workbuddy/pc19a` 与 worktree `~/source/pCryoxy.wt/workbuddy-pc19a`，HEAD `48ed4d0`，其后已推进至 `227d1b4` 完成首轮独占文件工作）。这命中 B-1 的交叉条款：B-6 虽已锁定「PC-10 先落骨架 → PC-19a 填 linux」，但 `service.rs`/`main.rs`/`platform.rs` 的**入口签名、文件归属与落地顺序尚有 C-1～C-4 四项未定案**（见 §5.7）。故 PC-10 认领前置**尚未全部满足**，当前状态为「防撞检查通过，共用入口待确认」。
+4. **接口签名已按 main 核对**：`PlatformExtension::start(self: Box<Self>, context: PlatformContext) -> Call<'static, Result<Box<dyn PlatformSession>, ErrorCode>>`；`run_assembly_with_options` 共 **9 个形参**（含易漏的 `gateway_slot: Option<Arc<OnceLock<Arc<Gateway>>>>` 与 `has_core: bool`），其 `platform` 形参已存在且恒传 `None`；`lib.rs` 现有 `pub mod contract/gateway/ipc/linux_runtime/service`，`storage` 为 `mod`。B-5/B-6 落点无需改签名。
 5. **本轮遵嘱未触碰 PC-19a**：未 checkout 其分支、未进出其 worktree、未改其记忆行、未动其批复文件。
 
 ## 三、交叉顺序（B-6 落地口径）
 
 ```
-PC-10  ├─ 建 platform.rs 骨架（mod platform; + platform/mod.rs + platform/windows.rs）
-       │   └─ platform/linux.rs 仅留空占位（不实现）
+PC-10  ├─ 建 platform.rs 骨架（lib.rs 加 pub mod platform; → 模块根就是 platform.rs）
+       │   ├─ platform/windows.rs        SCM / CredMan / 计划任务
+       │   └─ platform/linux.rs          仅留空占位（不实现）
        └─ service.rs 增 run_service_with_options（新入口，不改既有路径）
 PC-19a ──► 在 PC-10 骨架上填 platform/linux.rs 与 linux_runtime 接线
 ```
 
+- **模块布局铁律**：`platform.rs` 与 `platform/mod.rs` **只能存在其一**。两者同时存在会让 rustc 找到两个模块根并直接报错（`file for module 'platform' found at both ...`）。本卡按协调提案 §2.1 **保留 `platform.rs`**，子模块一律放 `platform/` 目录下（`platform/windows.rs`、`platform/linux.rs`），**不创建 `platform/mod.rs`**。
+- 对应 `platform.rs` 内容即协调提案 §2.1：`#[cfg(windows)] pub mod windows;` + `#[cfg(target_os = "linux")] pub mod linux;`，不含其他逻辑。
 - PC-19a 在其骨架落地前**不得**自行创建 `platform.rs` 或改 `service.rs` 入口签名。
 - 两卡合并顺序：PC-10 骨架先入 main，PC-19a rebase 其上。
-- 该口径需在与 PC-19a 会话的正式协调中书面确认（本文件即记录之一）。
+- 该口径需在与 PC-19a 会话的正式协调中书面确认；协调提案 §6「待确认」三项（`platform/linux.rs` 占位用 `IncompatibleVersion` 而非 `unimplemented!()`、Linux 侧是否改名避开重名、`main.rs` 的 `cfg` 委托由谁落地）**尚未裁定**，见第五节 5.7。
 
 ## 四、现状与待人类指令
 
@@ -60,19 +63,23 @@ PC-19a ──► 在 PC-10 骨架上填 platform/linux.rs 与 linux_runtime 接�
 
 ## 五、取证流水（可复核）
 
-### 5.1 共享仓与批复可达性
+### 5.1 共享仓与批复可达性（**取证快照：2026-12-10 18:31 UTC+8**）
 
-| 取证项 | 命令 | 结果 |
+> 下表 SHA 均为**当时快照**，不代表当前值。共享仓随后已因本文档提交`61f3d4d`而前进；引用时须重新 `git ls-remote` 实查。
+
+| 取证项 | 命令 | 快照结果 |
 |---|---|---|
-| 本地 shared HEAD | `git log --oneline -4 HEAD` | `3c2a6a9` → `45e7a41` → `9615e97` → `300e88b` |
-| Gitee main | `git ls-remote origin refs/heads/main` | `3c2a6a90d0e2aa34a7d26fb7836bbacef688bef3` |
-| GitHub main | `git ls-remote backup refs/heads/main` | `3c2a6a90d0e2aa34a7d26fb7836bbacef688bef3` |
+| 本地 shared HEAD（取证时） | `git log --oneline -4 HEAD` | `3c2a6a9` → `45e7a41` → `9615e97` → `300e88b` |
+| Gitee main（取证时） | `git ls-remote origin refs/heads/main` | `3c2a6a90d0e2aa34a7d26fb7836bbacef688bef3` |
+| GitHub main（取证时） | `git ls-remote backup refs/heads/main` | `3c2a6a90d0e2aa34a7d26fb7836bbacef688bef3` |
 | 批复提交内容 | `git show --stat 45e7a41` | 1 file changed, 22 insertions：`handoff/2026-12-10-pCryoxy-PC10前置批复-hzh-mac-b.md` |
 | 批复在两端可达 | `git branch -r --contains 45e7a41` | `backup/main`、`origin/main` 均包含 |
 | 工作区洁净 | `git status --short` | 空 |
 | 同步 | `git pull --rebase origin main` | `Already up to date.` |
 
-**结论**：人类所述「Gitee 与 GitHub 的 main 均指向 45e7a41」应理解为「两端均包含该提交」。实查远端已再前进一个提交（`3c2a6a9`，PC-19a 认领），故远端 main 的**精确 SHA 是 `3c2a6a9` 而非 `45e7a41`**。批复文件本身完整存在于两端历史中，无丢失、无篡改迹象。
+**取证时结论（快照）**：人类所述「Gitee 与 GitHub 的 main 均指向 45e7a41」应理解为「两端均包含该提交」。取证当时远端比批复多一个提交（`3c2a6a9`，PC-19a 认领），故**当时**远端 main 精确 SHA 为 `3c2a6a9` 而非 `45e7a41`；批复文件完整存在于两端历史，无丢失、无篡改迹象。
+
+**后续状态（2026-12-10 18:36 复核方实查）**：两端 main 已前进至 `61f3d4d`（本文档提交），仍包含 `45e7a41`。**引用本文件时以最新实查为准，不要沿用 `3c2a6a9`。**
 
 ### 5.2 PC-10 认领防撞
 
@@ -113,6 +120,8 @@ service.rs:445   async fn run_assembly_with_options(
                      platform_stop: watch::Sender<bool>,
                      shutdown: impl Future<Output = ()>,
                      failed: &mut watch::Receiver<bool>,
+                     gateway_slot: Option<Arc<OnceLock<Arc<Gateway>>>>,
+                     has_core: bool,
                  ) -> Result<(), ErrorCode>
 
 lib.rs:4-15      pub mod contract; pub mod gateway; pub mod ipc;
@@ -120,6 +129,7 @@ lib.rs:4-15      pub mod contract; pub mod gateway; pub mod ipc;
 ```
 
 - `platform` 形参**已存在**且恒为 `None` → PC-10 只需新增服务态入口传 `Some(WindowsPlatform)`，**无需改签名**，B-5 的 `run_service_with_options` 是新函数而非改旧函数。
+- **共 9 个形参，末两位易漏**：`gateway_slot: Option<Arc<OnceLock<Arc<Gateway>>>>` 供外部在装配后取到 `Gateway`（Windows 侧代理通道与 `AgentAuthenticator` 需要它）；`has_core: bool` 表示本次装配是否带核（服务态恒有核，Standalone 可能无核）。新入口复用现有装配时必须原样补齐这两项，否则无法接线或装配语义漂移。
 - `lib.rs` 目前无 `pub mod platform;` → B-5 批准的正是这一行；`storage` 为私有 `mod`，不动。
 - 既有 8s 逆序停机在 `run_assembly_with_options` 内，B-5 要求「保留现有调用行为与停机顺序」即新入口须复用同一函数、不复制停机逻辑。
 
@@ -136,4 +146,30 @@ lib.rs:4-15      pub mod contract; pub mod gateway; pub mod ipc;
 - 未读写、未修改 PC-19a 的批复文件与认领交接文件。
 - 未改动记忆第 678/679 行（PC-19a 相关），仅在需要时追加自己的 PC-10 行。
 - 未执行任何项目仓 Git 写操作；主工作树检出状态保持原样（`agent/antigravity/pc18b-fix1`）。
+
+### 5.7 B2=C3 共用入口协调状态（**未定案，PC-10 认领的真正前置**）
+
+协调提案：[PC-19a 与 PC-10 共用入口协调提案](../2026-12-10-pCryoxy-PC19a与PC10共用入口协调提案-zhn-tbxg2iah-win.md)（`3c2a6a9` 前后由 PC-19a 会话产出，**是提案不是裁定**）。
+
+**已由 B-6 锁定的部分**：
+
+| 项 | 结论 | 来源 |
+|---|---|---|
+| 落地顺序 | PC-10 先落 `platform.rs` 骨架 + `platform/linux.rs` 空占位 → PC-19a 后填 | PC-10 批复 B-6 |
+| `platform.rs` 归属 | PC-10 独占 | 提案 §3 |
+| `platform/windows.rs` 归属 | PC-10 独占 | 提案 §3 |
+| `lib.rs` 的 `pub mod platform;` | PC-10 落地 | PC-10 批复 B-5 + 提案 §3 |
+| `service.rs` 的 `run_service_with_options` | PC-10 落地 | PC-10 批复 B-5 + 提案 §3 |
+| `services/windows/**` 与 `services/linux/**` | 目录级不冲突，各归各卡 | 提案 §3 |
+
+**尚待裁定（提案 §6 三项 + 一项隐含）**：
+
+| # | 待确认项 | 提案倾向 | 对 PC-10 的影响 |
+|---|---|---|---|
+| C-1 | `platform/linux.rs` 占位实现是否用 `Err(ErrorCode::IncompatibleVersion)` 而非 `todo!()`/`unimplemented!()` | 用 `IncompatibleVersion`（与基座 `resolve_core_path` 非 Windows 拒绝 `--core-dir` 的语义一致，避免 panic 进生产） | PC-10 落占位时直接按此实现 |
+| C-2 | Linux 侧同名 `run_service_with_options` 是否改名（如 `run_systemd_service`）以彻底避开重名 | 路径不同即不冲突，可保留同名 | 若裁定改名，PC-10 骨架里的 `platform/linux.rs` 占位函数名随之调整 |
+| C-3 | `main.rs` 的 `cfg(target_os="linux")` 委托由 PC-19a 落地，还是并入 PC-10 骨架提交一次落地 | 未定 | 决定 PC-10 是否要碰 `main.rs` |
+| C-4（隐含） | `platform/linux.rs` 的两个函数签名（`parse_args` 与 `run_service_with_options`）是否被 PC-10 采纳 | 提案 §2.2 已给出完整签名 | PC-10 骨架须按此写占位，否则 PC-19a 填充时要重写 |
+
+**结论**：B-6 只锁定了「谁先落、文件归谁」，**没有**锁定 C-1～C-4。故 B-1 所说「先确认交叉顺序」在当前**尚未满足**——这也是本卡「防撞检查通过，但共用入口待确认」而非「前置全满足」的原因。四项裁定后 PC-10 即可认领开工。
 
