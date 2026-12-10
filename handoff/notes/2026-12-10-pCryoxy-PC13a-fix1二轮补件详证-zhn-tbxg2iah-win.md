@@ -19,7 +19,7 @@ status: evidence
 | `8b1cc4e` | 首轮：`publish.json` 发布意图记录、Unix 执行位、`stable_baseline` |
 | `24e0ce7` | 按终审退回补件：恢复顺序、双记录一致性、权限修改时序、`is_version_referenced` 计入基线 |
 | `01d25a8` | 二轮自纠 + 补测（本次送审 HEAD） |
-| `527367e` | 集成候选：`01d25a8` + `--no-ff` `origin/main` `8656fbb`，无冲突，仅用于门禁 |
+| `527367e` | 集成候选：`01d25a8` + `--no-ff` `origin/main` `8656fbb`，无冲突，用于门禁；已推 `agent/workbuddy/pc13a-fix1-integration` |
 
 白名单核对（`git diff --name-only`）：
 
@@ -133,4 +133,4 @@ Windows 比 Linux 少 2 项是 `#[cfg(unix)]` 测试不参与编译（`unix_stag
 
 - `integrity.rs`、`storage.rs` 不在白名单，故权限修复落在 `core_version.rs`（D2 裁定 A）。
 - 真实网络下载、ZIP 解包、真核拉起、维护窗口归 PC-13b；Android APK 升级归 PC-12c。
-- 集成候选 `527367e` 未推送；交付物为 `01d25a8`。
+- 两条远端分支：`agent/workbuddy/pc13a-fix1` @ `01d25a8`（交付物）、`agent/workbuddy/pc13a-fix1-integration` @ `527367e`（门禁树，不合入）。
