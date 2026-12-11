@@ -250,9 +250,17 @@ test tests::lagging_subscriber_resyncs_and_idle_expired_session_is_disconnected 
 test tests::traffic_tick_runs_outside_gateway_lock_and_blocking_drain_gates_writer_unlock ... ok
 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
 
-# tests/ipc_contract.rs
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured
+# tests/lifecycle.rs
+test writer_guard_and_std_try_lock_are_mutually_exclusive ... ok
+test another_process_cannot_take_or_remove_the_writer_lock ... ok
+test damaged_pointer_and_orphaned_vault_are_never_reinitialized ... ok
+test recovers_committed_snapshot_and_survives_empty_connections_after_each_rebind ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+```
 
+> 上一版此处误记为 `tests/ipc_contract.rs`。实查该文件不存在（`crates/daemon-server/tests/` 仅 `lifecycle.rs`、`linux_abi_smoke.rs`、`thin_client.rs`）；上面的 `service::tests::startup_failure_*` 与 `ipc::tests::native_ipc_*` 均在 **`src/lib.rs` 的 7 项单元测试**内，不属独立集成测试文件。
+
+```
 # tests/linux_abi_smoke.rs
 test rust_loads_offline_abi_v2_and_go_client_verifies_uid_and_tickets ... ignored,
      requires WSL Go 1.27.4 + Zig 0.16.0 + patched Xray v26.11.9 offline cache
