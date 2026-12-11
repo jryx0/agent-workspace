@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# env/git-sync.sh — 双远端推送（规范 S5.1b / v3.2）
+# env/git-sync.sh — 双远端推送（规范 S5.1b / v3.3）
 # 用法：bash ~/.agent-shared/env/git-sync.sh            （在 ~/.agent-shared 内）
 #       cd ~/.agent-docs && bash ~/.agent-shared/env/git-sync.sh   （文档仓，layout.md#S2.3a）
 # 推送前自动执行 env/proxy-check.sh --quiet；异常即停并报告人类（禁止临时代理绕过）。
@@ -20,10 +20,8 @@
 #   3. 去除进程替换 `< <(...)`，改用临时文件重定向，规避 bash 3.2 下
 #      while 循环跑在子 shell、变量赋值丢失的风险。
 #
-# 兼容性：仅使用 bash 3.2 可用特性 —— 无关联数组、无 mapfile/readarray、
-#   无 ${var,,}/${var^^}、无 &>>、无 coproc、无 ;;&、无进程替换。
-#   已在 Git Bash 5.3 沙箱复验；**macOS Bash 3.2 实跑本机无法执行**，
-#   须由脚本所有者在 macOS 补跑失败场景（见 handoff 缺陷单）。
+# v3.3 修复：错误消息中的变量使用花括号，防止 macOS Bash 3.2 将紧邻的
+# 中文标点识别成变量名的一部分，导致 set -u 中断且核验失败错误返回 0。
 #
 # v3.1 修复（2026-12-11，第六轮裁定要求单列的共享工具缺陷）：
 #   1. 原实现 `git push <R> --all && git push <R> --tags` 中，`--all` 是 && 列表的
@@ -109,7 +107,7 @@ verify_remote() {
     ls_rc=$?
   fi
   if [ "$ls_rc" -ne 0 ]; then
-    echo "[sync] 核验失败：git ls-remote $R 退出码 $ls_rc，无法读取远端 refs。" >&2
+    echo "[sync] 核验失败：git ls-remote ${R} 退出码 ${ls_rc}，无法读取远端 refs。" >&2
     cleanup_tmp
     return 1
   fi
@@ -120,7 +118,7 @@ verify_remote() {
     fe_rc=$?
   fi
   if [ "$fe_rc" -ne 0 ]; then
-    echo "[sync] 核验失败：git for-each-ref 退出码 $fe_rc，无法读取本地 refs。" >&2
+    echo "[sync] 核验失败：git for-each-ref 退出码 ${fe_rc}，无法读取本地 refs。" >&2
     cleanup_tmp
     return 1
   fi
@@ -131,10 +129,10 @@ verify_remote() {
     [ -n "${ref:-}" ] || continue
     remote_sha="$(awk -v want="$ref" '$2 == want { print $1; exit }' "$TMP_REMOTE")"
     if [ -z "$remote_sha" ]; then
-      echo "[sync] 核验失败：远端 $R 缺少 $ref（本地 $sha）" >&2
+      echo "[sync] 核验失败：远端 ${R} 缺少 ${ref}（本地 ${sha}）" >&2
       bad=1
     elif [ "$remote_sha" != "$sha" ]; then
-      echo "[sync] 核验失败：远端 $R 的 $ref 为 $remote_sha，本地为 $sha" >&2
+      echo "[sync] 核验失败：远端 ${R} 的 ${ref} 为 ${remote_sha}，本地为 ${sha}" >&2
       bad=1
     fi
   done <"$TMP_LOCAL"
