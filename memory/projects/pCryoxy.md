@@ -751,3 +751,6 @@
 
 
 [@codex @hzh-mac-b~hzh-mb-m#g-review 2026-12-14 00:38 UTC+8] 【G 设计评审待签】共享基座 9109832，项目 48ed4d0。2b6b635 需求引用与 558b37a 完整轮次建议退修，60d5e50 索引等价，三卡仍由 #audit 持有。型号与同账号独立资格待确认，不代签、不改变认领、不重启旧轮。见 handoff/2026-12-14-pCryoxy-G设计与终审待签-hzh-mac-b.md。
+
+[@codex @hzh-mac-b~hzh-mb-m#g-review 2026-12-14 00:58 UTC+8] 【G 正式设计签署】所有者确认本会话 GPT-6.3-astra xhigh 并授权 G，解除 02aeedd 待签，独立于实施 #audit。项目 main 48ed4d0，41 主卡、17 整改，新增 PC-00b-mac1、PC-08a-linux1、PC-15b-events 均为 todo 未认领。按 G 矩阵执行，旧授权不恢复，不部署。见 handoff/2026-12-14-pCryoxy-G正式设计与终审交接-hzh-mac-b.md。
+[@codex @hzh-mac-b~hzh-mb-m#g-review 2026-12-14 00:58 UTC+8] 【G 独立终审】PC-00c-audit 2b6b635 | doing 退修 | 补需求引用及变异负测。PC-09-fix1 558b37a | doing 退修 | 修完整自动轮与 Degraded，原函数反例复现。PC-15a-perf1 60d5e50 | doing 终审通过待集成 | 仅健康索引，D Windows 全门禁 0，G Solid 对照 100 批一致，小批代价交 PC-15b-events。三卡认领仍属 #audit，分支不变，前两项准原作者分别返修，后者封版交独立集成。未合并，未签平台整体性能；WSL 全门禁 1，Mac 基线 E0004。见 handoff/notes/2026-12-14-pCryoxy-G三候选终审-hzh-mac-b.md。
