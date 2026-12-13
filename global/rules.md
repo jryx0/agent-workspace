@@ -1,4 +1,4 @@
-# Multi-Device Multi-Agent Collaboration Rules (v3.0.13, 2026-12-09)
+# Multi-Device Multi-Agent Collaboration Rules (v3.0.14, 2026-12-13)
 
 > 适用范围：跨设备（Windows / Linux / Android-Termux / 移动只读端）多 Agent 协同。
 > 唯一权威原件：`~/.agent-shared/global/rules.md` 及其分卷 `global/spec/*.md`（详见 `[spec/governance.md#S9]`）。
@@ -47,7 +47,7 @@
 | 新增项目登记、无 Git 仓/非 `~/source` 项目边界 | 共享仓不同步项目代码；无仓项目禁建占位目录 | `[spec/projects.md#S7]` |
 | 跨项目通用编码与交付底线（编码/行尾/实测/锁文件/契约） | UTF-8 无 BOM+LF；禁目测过关；锁文件同步；契约先审 | `[spec/projects.md#S7.2]` |
 | 规范修订、裁决机制、编号映射与 `rules-lint.sh` 校验 | 仅仓库所有者批准修订；提交前须过 lint | `[spec/governance.md#S9]` |
-| 云端 Agent 协同开发、Git 分支/Drive 交接与终端接力回写 | 云端可推 `agent/<agent>/*` 分支/PR 或投递收件箱/直出；禁直推默认分支；终端实测审核后合流；`R1-R5` 不豁免 | `[spec/cloud-agent.md#S5.4]`；接力机另读 `[spec/cloud-relay.md#S5.4d]` |
+| 云端 Agent 协同开发、Git 分支/Drive 交接与终端接力回写 | 云端可推 `agent/<agent>/*` 分支/PR 或投递 Google Drive 收件箱/直出，指定终端 Agent 可拉取接力；禁直推默认分支；终端实测审核后合流；`R1-R5` 不豁免 | `[spec/cloud-agent.md#S5.4]`；接力机另读 `[spec/cloud-relay.md#S5.4d]` |
 
 ### S0.5 Self-Check Discipline
 - **S0.5a** T2 会话在任何写文件、改配置、装依赖、Git 写操作之前，第一个输出必须包含紧凑自检简报（见 `S8.4`）；简报后即可继续，不必等人类确认。

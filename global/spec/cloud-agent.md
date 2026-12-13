@@ -1,4 +1,4 @@
-> **Source**: `global/rules.md` spec volume (v3.0.13, synced with `rules.md`)
+> **Source**: `global/rules.md` spec volume (v3.0.14, synced with `rules.md`)
 > **Section**: `S5.4` (`S5.4a`, `S5.4b`, `S5.4c`, `S5.4f`)
 > **Trigger**: 云端 Agent 参与项目开发、提交特性分支/PR、读取 Drive 视图、写收件箱批次或核验闭环时
 > **Authority**: 与 `rules.md` 同等效力，受 `R4` 保护；修订见 `[spec/governance.md#S9]`。
@@ -10,7 +10,7 @@
 ### S5.4a Identity, Mapping & Ownership
 - 云端 Agent 可参与项目开发（产出源码、单测、项目文档、`handoff/` 草稿与 `memory/` 拟追加行），使用两类经人类授权的工具通道：1) 经授权的 GitHub/云端编码工具在项目 `agent/<agent>/<task>` 特性分支提交或发起 PR（严禁直推或改写默认分支 `main`/`master`，禁对他人分支强推，仍须经终端本机实测与独立终审）；2) 已授权的 Google Drive（`<drive-root>/cloud-inbox/`）或对话直出，用于共享仓 `handoff/`/`memory/` 草稿、`agent-docs` 及未开通 GitHub 写权限的项目。设备、账号三段式及 Agent 名须先登记于 `memory/devices/_devices.md` 与 `env/agents.md` 并通过启用验收，才可写入产出（`[spec/accounts.md#S3.8]`）。
 - `<drive-root>/` 对应 `~/.agent-shared/` 根目录，**不是**其中的 `global/`；故规则入口为 `<drive-root>/global/rules.md`，本卷为 `<drive-root>/global/spec/cloud-agent.md`。Drive 根实例在设备表登记；映射文件读不到时按 `S0.1b` 停写，不自建原件。
-- 唯一云端可写区是 `<drive-root>/cloud-inbox/`，`.view-sync.txt` 由终端接力或人类授权的 Colab 发布（`S5.4e`），二者不入 Git。Drive 挂载必须独立于共享仓与项目仓。设备表中以 `cloud-relay=yes`、`drive-mount`、允许清单（`S5.4e` 第 6 条）、验收状态登记接力能力，可有多台。
+- 已启用的云端 Gemini 可将获委派的项目产出按 S5.4c 写入 Google Drive，交指定终端拉取同步。Drive 唯一云端可写区是 `<drive-root>/cloud-inbox/`，`.view-sync.txt` 由终端接力或人类授权的 Colab 发布（`S5.4e`），二者不入 Git。Drive 挂载必须独立于共享仓与项目仓。设备表中以 `cloud-relay=yes`、`drive-mount`、允许清单（`S5.4e` 第 6 条）、验收状态登记接力能力，可有多台。
 - **docs 视图**：文档仓 `agent-docs` 在 Drive 有独立的只读视图根（对应 `~/.agent-docs/`，自带 `repo: agent-docs` 的 `.view-sync.txt`，不设收件箱）。云端不得写入 docs 视图；对文档的任何修改一律投递到共享根的 `cloud-inbox/`（`S5.4c`），由接力机应用。
 - **项目视图**：经人类批准发布源码的项目仓在 Drive 各有独立的只读视图根（自带 `repo: <项目名>` 的 `.view-sync.txt`，不设收件箱；清单与过滤见 `[spec/cloud-relay.md#S5.4e]`）。云端不得写入项目视图；已授权 GitHub/云端编码写权限的项目，云端可直接向 `agent/<agent>/<task>` 分支提交或发起 PR（禁直推默认分支）；未开通 GitHub 写权限的项目，改动以补丁或完整拟替换副本投递到共享根的 `cloud-inbox/`（`target_repo: <项目名>`，`base` 取该项目视图的 `HEAD`）或对话直出。视图不含二进制、超 1 MB 文件与清单排除的路径，视图中没有不代表仓内不存在。
 - 每个 Drive 根同一时刻仅有**一个人类指定的活跃接力会话**处理批次或回写；换机先停原会话、核实未完成操作并等待同步。`CLAIM` 与 15 秒观察窗口不是分布式锁，`git.lock` 也只保护同机 Git。未确认排他执行不得落地。
