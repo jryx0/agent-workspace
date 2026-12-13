@@ -33,3 +33,13 @@ handoff/2026-11-20-pCryoxy-工程蓝图-v0.3-zhn-tbxg2iah-win.md
 handoff/2026-12-06-pCryoxy-PC18b交付待终审-zhn-tbxg2iah-win.md
 handoff/2026-12-07-pCryoxy-PC18b四轮返修送审-zhn-tbxg2iah-win.md
 handoff/2026-12-07-pCryoxy-PC18b结卡合入-zhn-tbxg2iah-win.md
+# 2026-12-13 approved by repo owner for pCryoxy F-stage cloud cross-review:
+handoff/2026-12-13-pCryoxy-旧轮终止与Astra设计终审-hzh-mac-b.md
+handoff/2026-12-13-pCryoxy-阻塞排查与分工-hzh-mac-b.md
+handoff/2026-12-13-pCryoxy-A段旧轮停写核查-zhn-tbxg2iah-win.md
+handoff/2026-12-13-pCryoxy-B审核通道核查-hzh-mac-b.md
+handoff/2026-12-13-pCryoxy-C段secure-store编译故障分析回执-zhn-tbxg2iah-win.md
+handoff/2026-12-13-pCryoxy-D段Win与Linux独立验证-zhn-tbxg2iah-win.md
+handoff/2026-12-13-pCryoxy-E段独立反例复核-zhn-tbxg2iah-win.md
+handoff/notes/2026-12-13-pCryoxy-分模型提示词-hzh-mac-b.md
+handoff/notes/2026-12-13-pCryoxy-gpt-6.3-完整检查报告.md
