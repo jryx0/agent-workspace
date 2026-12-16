@@ -2,22 +2,20 @@
 """Publish a Git -> Drive view and its S5.4b `.view-sync.txt` header.
 
 Spec: global/spec/cloud-agent.md#S5.4b and global/spec/cloud-relay.md#S5.4e. Stdlib only; runs on a
-terminal relay or inside a human-run Colab notebook after a read-only clone.
+terminal relay.
 One repo per target root; the allowlist lives in env/view-allowlist/<repo>.txt.
 An allowlist headed `# filter: docs` also runs env/docs-filter.py (layout.md#S2.3c)
-on every file before anything is written; the same command publishes the
-agent-docs NAS mirror (`--dest-root`). `# filter: source` is for project repos:
+on every file before anything is written. `# filter: source` is for project repos:
 secret-like files block the run, binaries and files over 1 MB are left out.
 Allowlist lines starting with `!` exclude paths. Never deletes or renames anything in the target.
 
-Example (Colab, after drive.mount and a fresh clone of origin/main):
-  python env/view-sync-publish.py --repo agent-workspace \
-    --drive-root "/content/drive/MyDrive/agent-workspace" \
-    --by colab --publisher "human@colab~<account>#<run-id>"
+Example (agent-workspace):
+  python ~/.agent-shared/env/view-sync-publish.py --repo agent-workspace \
+    --drive-root <drive-root> --publisher <signature>
 Example (agent-docs; rules and suspended state come from the shared repo):
   python ~/.agent-shared/env/view-sync-publish.py --repo agent-docs \
     --repo-dir ~/.agent-docs --shared-dir ~/.agent-shared \
-    --dest-root <docs view or NAS mirror root> --by terminal --publisher <signature>
+    --dest-root <docs-drive-root> --publisher <signature>
 """
 import argparse
 import datetime as dt
@@ -211,8 +209,6 @@ def parse_suspended(text):
 
 
 def lock_state(args):
-    if args.by == "colab":
-        return "clear" if args.confirm_no_compaction else "unknown"
     lock = os.path.join(os.path.expanduser(args.local_shared), "memory", ".compact-lock")
     return "locked" if os.path.exists(lock) else "clear"
 
@@ -238,16 +234,14 @@ def main():
     p.add_argument("--repo", required=True, help="registered repo name; one Drive root per repo")
     p.add_argument("--repo-dir", default=".", help="clean clone of the repo")
     p.add_argument("--drive-root", "--dest-root", dest="drive_root", required=True,
-                   help="target root for THIS repo only (Drive view or NAS mirror)")
-    p.add_argument("--by", required=True, choices=("terminal", "colab"))
-    p.add_argument("--publisher", required=True, help="agent@device~account#session or human@colab~<account>#<run-id>")
+                   help="target Drive root for THIS repo only")
+    p.add_argument("--by", default="terminal", choices=("terminal",))
+    p.add_argument("--publisher", required=True, help="agent@device~account#session")
     p.add_argument("--remote", default="origin")
     p.add_argument("--branch", default="main")
     p.add_argument("--allowlist", help="default: <shared-dir>/env/view-allowlist/<repo>.txt")
     p.add_argument("--shared-dir", help="agent-workspace clone for rules/suspended (default: --repo-dir)")
-    p.add_argument("--local-shared", default=mapped_shared, help="terminal only: where memory/.compact-lock is checked")
-    p.add_argument("--confirm-no-compaction", action="store_true",
-                   help="colab only: human confirmed no terminal is compacting or relaying")
+    p.add_argument("--local-shared", default=mapped_shared, help="where memory/.compact-lock is checked")
     p.add_argument("--init-confirmed", action="store_true",
                    help="human confirmed first init / replacement of an unparseable legacy header")
     p.add_argument("--no-fetch", action="store_true")

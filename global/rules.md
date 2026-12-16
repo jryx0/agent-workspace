@@ -1,4 +1,4 @@
-# Multi-Device Multi-Agent Collaboration Rules (v3.0.14, 2026-12-13)
+# Multi-Device Multi-Agent Collaboration Rules (v3.1.0, 2026-12-16)
 
 > 适用范围：跨设备（Windows / Linux / Android-Termux / 移动只读端）多 Agent 协同。
 > 唯一权威原件：`~/.agent-shared/global/rules.md` 及其分卷 `global/spec/*.md`（详见 `[spec/governance.md#S9]`）。
@@ -36,37 +36,35 @@
 
 | Scenario | Hard Boundary | Spec File |
 |---|---|---|
-| 目录定位、逻辑根重定位、设备命名、`~/.agent-docs` 写入/提交/分发与 `docs://` 引用 | 禁写死绝对路径；新设备先登记；`agent-docs` Git 仓唯一权威，先过三层过滤 | `[spec/layout.md#S2]` |
+| 目录定位、逻辑根重定位、设备命名、`~/.agent-docs` 写入/提交与 `docs://` 引用 | 禁写死绝对路径；新设备先登记；`agent-docs` Git 仓唯一权威，先过三层过滤 | `[spec/layout.md#S2]` |
 | 月度或人类指定记忆压缩、归档清理、`memory/.compact-lock` | 压缩是改写记忆唯一例外；仅主设备执行；归档文件只读 | `[spec/memory-compaction.md#S3.2]` |
 | 多 Agent 并发改同一项目、创建/清理 worktree 与 `agent/*` 分支 | `~/.agent-shared` 禁 worktree；禁裸 `git config user.*` | `[spec/worktree.md#S3.6]` |
 | 部署、发布、迁移、服务启停、事故回滚 | 默认仅审核方 `workbuddy` 可判部署；push != deploy | `[spec/deploy.md#S3.7]` |
 | 账号标识生成、多账号/虚机接入、凭据共用边界 | 标识由人类定名（`<主体>-<设备简标>-<OS段>`）；虚机须人类声明 | `[spec/accounts.md#S3.8]` |
 | 安装/升级依赖或工具、MCP 配置、`tools-scan`、WSL 边界 | 探测与平台能力优先；venv 按 agent 隔离；工作区不进 WSL | `[spec/toolchain.md#S4]` |
-| NAS 挂载、`nas://` 引用、网盘冷备与恢复演练 | 大文件(>100MB)禁入 Git；冷备禁明文上传与 Agent 高频直连 | `[spec/backup.md#S5.2]` |
 | 新增/轮换/废弃密钥、gitleaks 钩子、泄漏应急 | 仅查存在性不读值；hook 链式委托；泄漏立即轮换 | `[spec/secrets.md#S6]` |
 | 新增项目登记、无 Git 仓/非 `~/source` 项目边界 | 共享仓不同步项目代码；无仓项目禁建占位目录 | `[spec/projects.md#S7]` |
 | 跨项目通用编码与交付底线（编码/行尾/实测/锁文件/契约） | UTF-8 无 BOM+LF；禁目测过关；锁文件同步；契约先审 | `[spec/projects.md#S7.2]` |
 | 规范修订、裁决机制、编号映射与 `rules-lint.sh` 校验 | 仅仓库所有者批准修订；提交前须过 lint | `[spec/governance.md#S9]` |
-| 云端 Agent 协同开发、Git 分支/Drive 交接与终端接力回写 | 云端可推 `agent/<agent>/*` 分支/PR 或投递 Google Drive 收件箱/直出，指定终端 Agent 可拉取接力；禁直推默认分支；终端实测审核后合流；`R1-R5` 不豁免 | `[spec/cloud-agent.md#S5.4]`；接力机另读 `[spec/cloud-relay.md#S5.4d]` |
+| 云端 Agent 协同开发、Git 分支/Drive 视图与 `cloud-inbox/` 接力 | 开工前须先提醒并获人类明确确认当前无其他 Agent 并行修改目标 Git 仓或共享仓，确认后才继续；支持 `agent/<agent>/*` 分支/PR、Drive 只读视图与 `cloud-inbox/`；禁直推默认分支；终端实测审核后合流；`R1-R5` 不豁免 | `[spec/cloud-agent.md#S5.4]`；接力机另读 `[spec/cloud-relay.md#S5.4d]` |
 
 ### S0.5 Self-Check Discipline
-- **S0.5a** T2 会话在任何写文件、改配置、装依赖、Git 写操作之前，第一个输出必须包含紧凑自检简报（见 `S8.4`）；简报后即可继续，不必等人类确认。
-- **S0.5b** 未出简报即动手、未读必读分卷、未跑 `tools-scan --check` 装依赖、或代理异常未提醒，均视为注入失败：立即停写并上报人类。执行保障方案（L1/L2/L3）见 `env/execution-enforcement.md`。
+- **S0.5a** T2 写操作、改配置、装依赖或 Git 写操作前，首条回复须含紧凑自检简报（`S8.4`），简报后可直接继续。
+- **S0.5b** 未出简报即动手、未读必读分卷、未跑 `tools-scan --check` 装依赖或代理异常未提醒，均视为注入失败：立即停写并上报人类（保障机制见 `env/execution-enforcement.md`）。
 
 ---
 
 ## S1. Architecture & Storage Tiers
 
-核心原则：Git 驱动文本同步、职责严格隔离、append-only 防冲突、大文件/密钥绝不入库。
+核心原则：Git 驱动文本同步、职责严格隔离、append-only 防冲突、单文件 >100MB / 大二进制与密钥绝不入库。
 
 > 目录布局、路径映射与设备命名见 `[spec/layout.md#S2]`。
 
 | Tier | Path / Medium | Content | Sync Mechanism |
 |---|---|---|---|
 | **S1.1** Shared Workspace | `~/.agent-shared` | 规范、记忆、技能、交接、配置脚本 | Git 双远端（Gitee `origin` + GitHub `backup`） |
-| **S1.2** Active Docs | `~/.agent-docs` | 文档原件（白名单格式，单文件 ≤1MB） | 独立 Git 仓（`agent-docs`）双推（Gitee + GitHub），遵循格式白名单/1MB 上限与三层过滤；NAS 与飞书仅作单向只读镜像（详见 `[spec/layout.md#S2.3]`） |
+| **S1.2** Active Docs | `~/.agent-docs` | 文档原件（白名单格式，单文件 ≤1MB） | 独立 Git 仓（`agent-docs`）双推（Gitee + GitHub），过三层过滤（`[spec/layout.md#S2.3]`） |
 | **S1.3** Local Tools | `~/.agent-tools` | 依赖 venv、本地二进制、缓存、运行锁/日志 | 不同步（各机按清单构建） |
-| **S1.4** Cold Storage | NAS `Z:\` / `/mnt/nas` + 百度网盘 | 大文件(>100MB)、docs 外置附件、归档、夜间冷备 | SMB + 夜间单向冷备（`[spec/backup.md#S5.2]`） |
 | **S1.5** Secrets | `~/.agent-shared/config/` | 私钥、Token、凭据（`.gitignore` 排除） | 人类手动分发（`[spec/secrets.md#S6]`） |
 
 ---
@@ -89,13 +87,7 @@
 
 ### S3.3 Temp Files & File Placement
 - **S3.3a 临时目录**：中间产物放 `~/.agent-shared/tmp/<agent>/[<account>/][<session>/]`（不入 Git）；会话结束即删，系统定期清理超 7 天文件。
-- **S3.3b 文件落点速查**：
-  - 规范/记忆/技能/交接/配置脚本 → `~/.agent-shared/`（Git）
-  - 文档原件（格式白名单，单文件 ≤1MB）→ `~/.agent-docs/`（`agent-docs` Git 仓，`docs://`，命名交 `zhn-docs-std`）
-  - 白名单外/超 1MB 附件、大文件、视频、归档 → NAS（`nas://`，`[spec/backup.md#S5.2]`）
-  - 临时抓取/中间日志 → `~/.agent-shared/tmp/<agent>/`（用完即清，禁留超 24h 大文件）
-  - 密钥/凭据 → `~/.agent-shared/config/`（`[spec/secrets.md#S6]`）
-  - 工具/依赖/MCP → `~/.agent-tools/`（`[spec/toolchain.md#S4]`）
+- **S3.3b 文件落点速查**：按 `S1` 分层落盘；白名单外/超 1MB 文档附件、大文件(>100MB)、视频与归档 → 禁入 Git（留本机非 Git 目录由人类管理）；临时抓取/中间日志 → `~/.agent-shared/tmp/<agent>/`（用完即清，禁留超 24h 大文件）；工具/依赖/MCP → `~/.agent-tools/`（`[spec/toolchain.md#S4]`）。
 
 ### S3.4 Task Handoff & Suspended Registry
 - **S3.4a 交接摘要化（≤2 KB 目标）**：
@@ -145,9 +137,6 @@
 - **S5.1b 拉取与推送**：拉取统一 `git pull --rebase origin main`；推送统一执行 `bash ~/.agent-shared/env/git-sync.sh`（自动先跑 `env/proxy-check.sh` 核对代理与双远端状态，异常即停并报告人类，**禁止用会话级临时代理绕过**；核对通过后依次推 `origin` 与 `backup`）。
 - **S5.1c 提交纪律**：仅 `git add` 自己本次改动的文件，严禁 `git add -A` / `git add .`（防卷入他人未提交改动或敏感文件）。commit 署名带 `by <agent>@<device>[~<account>]`。共享仓修改后 10 分钟内 commit + `git sync`。
 
-### S5.2 NAS & Cold Backup
-> 细则见 `[spec/backup.md#S5.2]`（`S5.2` NAS 存储与 `nas://`、`S5.3` 百度网盘夜间冷备）。
-
 ---
 
 ## S6. Secrets Management
@@ -166,11 +155,7 @@
 
 > 仅 **T2** 执行；T0 / T1 跳过；T1.5 仅读项目 `AGENTS.md` + 查 `memory/suspended.md` 与项目任务登记。
 
-- **S8.1 一键机械自检（单命令）**：执行
-  ```bash
-  bash ~/.agent-shared/env/startup-check.sh [--project <项目名>]
-  ```
-  脚本只读并自动汇总：规范版本号、`memory/.compact-lock` 锁状态、`keys-checklist.md` 对应 `config/` 存在性（不读值）、共享仓 `git status`（发现他人未提交改动立刻标注并遵守 `R5`）、`tools-scan.sh --check` 基线、`memory/suspended.md` 当前挂起项摘要、目标项目最近 1 份 `handoff` 路径与大小（>4 KB 提示只读摘要）、项目 `AGENTS.md` 首部挂接检测。
+- **S8.1 一键机械自检（单命令）**：执行 `bash ~/.agent-shared/env/startup-check.sh [--project <项目名>]`，自动只读核查版本、锁、`config/` 存在性（不读值）、`git status`、`tools-scan --check`、挂起项、最新 handoff 及项目 `AGENTS.md` 挂接。
 - **S8.2 拉取最新共享仓**：若 `startup-check.sh` 显示共享仓工作区干净且无 `.compact-lock`，执行 `git -C ~/.agent-shared pull --rebase origin main`；有他人未提交改动则跳过 pull 并上报人类。
 - **S8.3 按需加载上下文**：按 `S3.1d` 读取 `memory/suspended.md`、`memory/org.md` 与目标项目记忆各尾部 8 KB、最新 1 份 handoff 摘要，不够再按需继续加载；涉及 `S0.4` 场景前读对应 `global/spec/*.md` 全文。
 - **S8.4 输出紧凑自检简报（首条输出，3-6 行）**：动手写任何文件/改配置/装依赖前，首条回复必须输出：

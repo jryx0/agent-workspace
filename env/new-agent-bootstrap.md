@@ -1,10 +1,10 @@
-# New Agent Bootstrap Prompt (`env/new-agent-bootstrap.md`, v3.0)
+# New Agent Bootstrap Prompt (`env/new-agent-bootstrap.md`, v3.1)
 
 > 用于新设备、新账号或新 Agent 首次接入时的一次性开场提示词。只做指针引导，不重复规范正文。
 
 ```text
 请作为新接入 Agent 执行首次接入核对（先只读，不要擅自写文件或提交）：
-1. 读取 `~/.agent-shared/global/rules.md` (v3.0) 与 `global/spec/accounts.md` (`S3.8`)；
+1. 读取 `~/.agent-shared/global/rules.md` (v3.1) 与 `global/spec/accounts.md` (`S3.8`)；
 2. 在本次首个输出中，向我确认：
    - 拟使用的已登记 agent 名（查 `env/agents.md`）与设备名（查 `memory/devices/_devices.md`）；
    - 按三段式 `<账号主体>-<设备简标>-<OS段>` 给出候选账号标识，并询问我「是否为虚机（是否加 v 前缀）」；

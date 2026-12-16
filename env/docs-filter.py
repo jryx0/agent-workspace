@@ -9,7 +9,7 @@ Reports path and rule name only; never prints matched content.
 
   docs-filter.py --root ~/.agent-docs                     # working tree
   docs-filter.py --root ~/.agent-docs --staged            # index, before commit
-  docs-filter.py --root ~/.agent-docs --ref origin/main   # before NAS/Feishu/Drive distribution
+  docs-filter.py --root ~/.agent-docs --ref origin/main   # before Drive distribution
   docs-filter.py --root ~/.agent-docs --pair <payload>::<target-rel-path> [--pair ...]   # relay batch
   docs-filter.py --root ~/.agent-docs --bootstrap         # ignore list, .gitignore lines, local-private/, hook
 Exit: 0 pass, 1 violations, 2 usage or environment error.
@@ -152,11 +152,11 @@ def check_entry(path, size, read, rules):
     if name in CONTROL_FILES or binary_ok or ext in TEXT_EXT or (not ext and not name.startswith(".")):
         pass
     elif ext in BINARY_EXT:
-        out.append("L3 binary type %s: store on NAS docs-assets and reference it" % ext)
+        out.append("L3 binary type %s: keep outside Git repo locally" % ext)
     else:
         out.append("L3 extension %s is not in the format allowlist" % (ext or "<dotfile>"))
     if size > MAX_BYTES:
-        out.append("L3 size %d bytes exceeds 1 MB: store on NAS docs-assets and reference it" % size)
+        out.append("L3 size %d bytes exceeds 1 MB: keep outside Git repo locally" % size)
         return out
     data = read()
     if not binary_ok and b"\0" in data:

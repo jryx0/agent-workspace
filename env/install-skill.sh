@@ -6,11 +6,11 @@
 # 用法：
 #   bash ~/.agent-shared/env/install-skill.sh                    # 列出技能与安装状态（只读）
 #   bash ~/.agent-shared/env/install-skill.sh --all              # 安装全部技能到已探测到的目录
-#   bash ~/.agent-shared/env/install-skill.sh zhn-docs-kb        # 安装单个技能
-#   bash ~/.agent-shared/env/install-skill.sh zhn-docs-kb --check   # 只校验是否与原件一致（漂移检测）
-#   bash ~/.agent-shared/env/install-skill.sh zhn-docs-kb --dest ~/.claude/skills
-#   bash ~/.agent-shared/env/install-skill.sh zhn-docs-kb --force   # 覆盖无标记的同名目录（先备份 .bak）
-#   bash ~/.agent-shared/env/install-skill.sh zhn-docs-kb --uninstall
+#   bash ~/.agent-shared/env/install-skill.sh zhn-docs-std        # 安装单个技能
+#   bash ~/.agent-shared/env/install-skill.sh zhn-docs-std --check   # 只校验是否与原件一致（漂移检测）
+#   bash ~/.agent-shared/env/install-skill.sh zhn-docs-std --dest ~/.claude/skills
+#   bash ~/.agent-shared/env/install-skill.sh zhn-docs-std --force   # 覆盖无标记的同名目录（先备份 .bak）
+#   bash ~/.agent-shared/env/install-skill.sh zhn-docs-std --uninstall
 #
 # 目标目录探测顺序（只增不改；存在才用）：
 #   $AGENT_SKILLS_DIR → ~/.workbuddy/skills → ~/.claude/skills → ~/.codex/skills

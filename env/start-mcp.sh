@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # start-mcp.sh — 启动本机 MCP SSE 服务（规范 四-2）
-# 文件系统服务: http://127.0.0.1:9101/sse  (根目录: ~/.agent-shared 与 NAS 挂载点)
+# 文件系统服务: http://127.0.0.1:9101/sse  (根目录: ~/.agent-shared)
 # Git 操作服务: http://127.0.0.1:9102/sse
 # 运行日志与 PID 写入 ~/.agent-tools/run/
 set -euo pipefail

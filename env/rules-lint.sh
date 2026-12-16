@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# env/rules-lint.sh — global/rules.md (v3.0) 与 global/spec/*.md 自动化只读校验
+# env/rules-lint.sh — global/rules.md (v3.1) 与 global/spec/*.md 自动化只读校验
 #
 # 用法：bash ~/.agent-shared/env/rules-lint.sh
 # 校验项（global/spec/governance.md#S9.3）：
@@ -9,7 +9,7 @@
 #   L4  纯 ASCII 编号：global/rules.md、global/spec/*.md（跳过 governance.md S9.4 历史表）与 L1 模板不含圆圈数字或旧中文编号
 #   L5  最小红线 R1-R5 在 rules.md S0.3 与 env/execution-enforcement.md L1 中完整存在
 #   L6  体积上限：L1 粘贴文本 <= 1500 Unicode 字符；global/rules.md <= 12000 Unicode 字符
-#   L7  核心运行文件存在性（memory/suspended.md、env/startup-check.sh、env/git-sync.sh、env/kb-endpoints.md）且冗余 global/AGENTS-startup.prompt.md 已移除
+#   L7  核心运行文件存在性（memory/suspended.md、env/startup-check.sh、env/git-sync.sh）且冗余 global/AGENTS-startup.prompt.md 已移除
 #
 # 退出码：0 = 全过；1 = 有失败项。纯只读，不修改任何文件。
 
@@ -189,7 +189,7 @@ fi
 
 # ---------------- L7: 关键运行资产存在性与冗余清理 ----------------
 L7_ERR=0
-for req in "memory/suspended.md" "env/startup-check.sh" "env/git-sync.sh" "env/kb-endpoints.md"; do
+for req in "memory/suspended.md" "env/startup-check.sh" "env/git-sync.sh"; do
   if [ ! -f "$SHARED/$req" ]; then
     fail "L7 required runtime file missing: $req"
     L7_ERR=1
@@ -203,7 +203,7 @@ fi
 
 echo "---"
 if [ "$FAIL" -eq 0 ]; then
-  echo "ALL LINT CHECKS PASSED (v3.0)"
+  echo "ALL LINT CHECKS PASSED (v3.1)"
   exit 0
 else
   echo "LINT FAILED — fix items above before committing."

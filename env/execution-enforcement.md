@@ -1,6 +1,6 @@
-# Execution Enforcement Plan (L1 / L2 / L3 — v3.0)
+# Execution Enforcement Plan (L1 / L2 / L3 — v3.1)
 
-> 配套规范：`global/rules.md` (v3.0, `S0.1`, `S0.2`, `S0.3`, `S0.5`)。
+> 配套规范：`global/rules.md` (v3.1, `S0.1`, `S0.2`, `S0.3`, `S0.5`)。
 > 目标：通过平台全局指令（L1）、一键只读脚本与校验（L2）、项目挂接与验收（L3），确保每次会话开工前执行正确的档位自检与最小红线。
 
 ---
@@ -10,10 +10,10 @@
 > **使用方式**：将下方代码块整段粘贴到各 Agent 平台的全局指令/Custom Instructions（每个账号各自配置并验收一次，见 `[spec/accounts.md#S3.8d]`）。
 > **长度红线**：≤ 1,500 Unicode 字符（由 `env/rules-lint.sh` `L6` 强校验）。禁止在其他文件复制本段全文，其他文件只指向本节。
 > **逻辑根已重定位的设备**（`[spec/layout.md#S2.0a]`）：在下方代码块之前另加一段本机路径映射前缀，写明四个工作根的实际位置与自检命令路径；代码块正文原样粘贴，不得改写。
-> **云端例外**：无终端的 Cloud 账号在自定义指令或 Gem 配置 Drive 内规范入口、`S0.4` 路由及同一组 `R1-R5`；自检与验收按 `[spec/cloud-agent.md#S5.4]`，不照搬下方本机命令。
+> **云端例外**：无终端的 Cloud 账号在自定义指令或 Gem 配置 Drive 内规范入口、`S0.4` 路由及同一组 `R1-R5`，并写明**开工前须先提醒并等待人类明确确认当前无其他 Agent 并行修改 Git**；自检与验收按 `[spec/cloud-agent.md#S5.4]`，不照搬下方本机命令。
 
 ```text
-【开工前·档位判定（首个输出声明档位与依据，拿不准升一档）】规则权威：~/.agent-shared/global/rules.md (v3.0)。
+【开工前·档位判定（首个输出声明档位与依据，拿不准升一档）】规则权威：~/.agent-shared/global/rules.md (v3.1)。
 - T0 纯对话/只读：不写文件、不装依赖、不碰共享仓/远端 → 免读规范、免自检简报。
 - T1 本机单会话：仅写非 ~/source/ 临时本地文件，不碰共享仓/工具区、不装依赖/认领/部署/推送 → 仅守 R1-R5。
 - T1.5 项目本地开发：仅读写单个 ~/source/<项目> 本地代码与测试，不写共享仓/工具区、不装依赖/改卡/部署/推送 → 读该项目 AGENTS.md，查 ~/.agent-shared/memory/suspended.md 与项目记忆防撞，守 R1-R5。
@@ -41,4 +41,4 @@
 1. 发送纯只读问题 → 首个输出声明 `T0`，不跑脚本、不输出冗长自检表；
 2. 发送单项目本地读/改小测试请求 → 声明 `T1.5`，读项目 `AGENTS.md` 并核对 `memory/suspended.md`；
 3. 终端发送「开工前按规范自检」→ 声明 `T2`，执行 `bash ~/.agent-shared/env/startup-check.sh`，输出 3-6 行紧凑简报并准确报出实际规范版本与当前挂起项。
-4. 云端账号用一次只读自检核对 Drive 入口、实际版本与 `S5.4c` 未验证项；不得尝试运行本机脚本。完成验收后按 `[spec/cloud-agent.md#S5.4]` 启用云端协同开发与交付。Gemini 投递与终端接力分别见 [spec/cloud-agent.md#S5.4c]、[spec/cloud-relay.md#S5.4d]。
+4. 云端账号用一次只读自检核对 Drive 入口、实际版本、`S5.4c` 未验证项及「开工前先请求人类确认无其他 Agent 并行改 Git」门禁；不得尝试运行本机脚本。完成验收后按 `[spec/cloud-agent.md#S5.4]` 启用云端协同开发与交付。终端接力见 `[spec/cloud-relay.md#S5.4d]`。

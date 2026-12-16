@@ -1,4 +1,4 @@
-> **Source**: `global/rules.md` spec volume (v3.0.13, synced with `rules.md`)
+> **Source**: `global/rules.md` spec volume (v3.1.0, synced with `rules.md`)
 > **Section**: `S4` (`S4.1`, `S4.2`, `S4.3`, `S4.4`, `S4.5`)
 > **Trigger**: 安装/升级依赖或工具、配置 MCP、排查工具链基线、处理 WSL 或移动端只读边界时
 > **Authority**: 与 `rules.md` 同等效力，受 `R4` 保护；修订见 `[spec/governance.md#S9]`。
@@ -17,7 +17,7 @@
 
 ### S4.3 Cross-Device Access (No Mesh Networking)
 - **S4.3a 终端设备（Windows / Linux / Android-Termux）**：本地运行 `git pull/sync` 与本地工具/MCP，通过 Git 双远端与文档同步区交换数据，不要求跨设备直连组网。
-- **S4.3b 移动端 / 无终端只读设备（如 iOS）**：默认**只读**，不落本地工作区，不得尝试访问 `nas://`；通过文档同步 App 或飞书只读副本查看文档。**紧急 handoff 例外**：仅在确需记录紧急人类决策时，可由网页端在 `handoff/` 新增文件并在首行标注 `[mobile-emergency]`，严禁改写 `memory/` 或既有文件。
+- **S4.3b 移动端 / 无终端只读设备（如 iOS）**：默认**只读**，不落本地工作区，可通过 Git 托管页面或 Drive 只读视图查看文档。**紧急 handoff 例外**：仅在确需记录紧急人类决策时，可由网页端在 `handoff/` 新增文件并在首行标注 `[mobile-emergency]`，严禁改写 `memory/` 或既有文件。
 - **S4.3c 云端托管 Agent**：登记为 `c` 且获准协同开发的会话，按 `[spec/cloud-agent.md#S5.4]` 参与项目开发并经 `agent/<agent>/*` 特性分支/PR、Drive `cloud-inbox/` 或对话直出交付；不继承 `S4.3b` 的紧急写入例外。
 
 ### S4.4 Toolchain Baseline & Anti-Global Rules
@@ -25,7 +25,7 @@
 - **S4.4b 扫描节奏**：装任何工具/依赖前先跑 `bash ~/.agent-shared/env/tools-scan.sh --check`；`~/.agent-tools/run/tools-scan.stamp` 未满 **30 天**禁止重跑全量 `--write`（仅新设备首次、满 30 天或工具变动时 `--write`）。
 - **S4.4c 探测优先**：安装前先 `command -v <tool>` 与 `--version` 探测；达标即标记「复用」，禁止重复安装。若 `tools-scan.sh` 发现工具已装于托管运行时目录但当前会话 `PATH` 不可见，**禁止重装**，改用注入 PATH 或绝对路径调用。
 - **S4.4d 禁全局/用户级安装（落地 `R2`）**：判定标准为**最终落盘位置**而非命令参数——`npm install -g`、`pip install --user`、裸 `pip install` 落入系统目录或 `%APPDATA%\Python\...\site-packages` 一律违规；必须指定目标 venv（如 `~/.agent-tools/venvs/<agent>/Scripts/python -m pip install ...`）或项目本地依赖。
-- **S4.4e 工具区二进制**：单文件 CLI（如 `gitleaks`、`lark-cli`、`jq`）只认官方 Release（校验版本/哈希）或系统包管理器，放 `~/.agent-tools/bin/`；禁止散落项目目录，禁止用来源不明二进制处理密钥。
+- **S4.4e 工具区二进制**：单文件 CLI（如 `gitleaks`、`jq`）只认官方 Release（校验版本/哈希）或系统包管理器，放 `~/.agent-tools/bin/`；禁止散落项目目录，禁止用来源不明二进制处理密钥。
 - **S4.4f 变更 10 分钟闭环**：新装/升级/卸载后，立即 `--write` 刷新设备清单 + 在 `env/toolchain.md` `Sec 5` 追加日志（通用 Python 库同步固定版本进 `env/requirements.txt`），10 分钟内 commit + `git sync`。未登记安装视为不合规，禁止用「补登记」将违规落盘合法化。
 - **S4.4g 项目级 CLI**：`wrangler`、`vite`、`tsc` 等项目级 CLI 一律作为项目 `devDependency` 写入项目 `package.json` 与 lock 文件，通过 `npx` / 项目脚本调用，不得全局安装。
 
