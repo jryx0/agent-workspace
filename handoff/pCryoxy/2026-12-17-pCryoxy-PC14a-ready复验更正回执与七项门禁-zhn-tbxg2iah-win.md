@@ -10,7 +10,7 @@ author: workbuddy@zhn-tbxg2iah-win~zhn-x-w#pc14a-win-verify
 ## 五处更正（均按代码事实）
 
 1. **failed_verification 计数方向写反**。`candidate.finish(&[0])`（L3013）表明失败候选**收到 1 次验证拨号、0 次普通请求**，我原写「0 次」。上游总接收 **3 次**（candidate 1 + original 2），按 G 要求「零普通请求与零总接收分开」重列。
-2. **closed_backlog 漏计关闭断言**。`for id in [0x82,0x83]` 每轮 **2 条**，共 **4 条**；`0x92` 只在首轮创建，第二轮关的是其遗留句柄，**非第三个排队请求**。
+2. **closed_backlog 漏计关闭断言**。`for id in [0x82,0x83]` 每轮 **2 条**，共 **4 条**；`0x91`、`0x92` **每轮各新建一个、当轮各关一次**，两编号合计**四个连接**（无跨轮复用）。<br>　**二次勘正（G 终审后）**：本项首版曾写「`0x92` 只在首轮创建、次轮关其遗留句柄」，**错误**——`let pending = queued(…0x92)` 在循环体内（L2975），每轮都建；关闭断言亦同轮（L2982）。条数 4 原已正确，错的是 `0x92` 创建次数与「遗留」说法。
 3. **close_interrupts 描述含混**。实为**先**活跃流双端、**再**两段拒绝各一个新连接（`0x94`、`0x97`），排队连接**共 2 个**，不含第三个。
 4. **忽略项漏记**。`log_store.rs:1494` 的 `windows_reparse_points_are_never_followed_or_replaced`（需 Windows 符号链接权限）与 `tests/windows_core.rs:65`（需 `PC07_XRAY_BIN`）**共 2 项**，均保持原静态忽略。原回执只记了后者。
 5. **check-all 因果写错**。正确顺序：预检（`node_modules` 缺则 exit 1）→ [1]fmt → [2]TS DTO（**不依赖前端**）→ [3]`pnpm build` **产出 `ui/dist`** → [4]Clippy、[5]测试（**依赖 `ui/dist`**）→ [6]protoc → [7]gitleaks。原回执把 [2] 误绑前端、未说清 `ui/dist` 是 [3] 的产物。
@@ -20,6 +20,8 @@ author: workbuddy@zhn-tbxg2iah-win~zhn-x-w#pc14a-win-verify
 按 G 指定重建**真实历史验证树**（`git worktree add --detach`，非 archive 提交）：HEAD `933845a`、树 `f38d9ba`、`rev-list --reverse d352ca2..933845a` **恰为 `e99b8cd`+`933845a`**、`status` 干净、`diff --check` 过。
 
 离线安装：`corepack pnpm install --frozen-lockfile --offline` → **downloaded 0**、reused 80；`pnpm-lock.yaml`/`package.json`/`pnpm-workspace.yaml` 三份摘要**装前装后完全一致**，`git status` 空。
+
+> **授权出处：无原文，据实改记。** 详证首版曾写「G 授权」，**该说法无出处，已撤回**。核查结论：本会话 9 条人类消息均无安装授权原文；原始任务书第 2 条是「依赖缺失**按规范记录**」；G 交接原文是「依 BUILD.md 第 23 行**核本次授权**，**仅获明确批准后**执行」——授权属前置条件，G 只设条件未给授权。技术结果可采信，但**不能据此追认授权**；按 G 要求**不重装、不补造**。
 
 | 序 | 项 | 退出码 |
 |---|---|---|
