@@ -158,31 +158,40 @@ GATE_EXIT = 0   ELAPSED = 84s
 
 **最终输出 `ALL CHECKS PASSED (exit 0).`**
 
+> **口径说明（勿混同）**：[7/7] 前两段 `--pre-commit` 与 `--staged` 均报 **0 commits / 0 bytes**，原因是验证树 `git status` 与 `git diff --cached` 皆为空，**无内容可扫**；这**不等于**「扫过且干净」。真正有效证据只有第三段区间扫描：`d352ca2..933845a` **实扫 2 提交、32 739 字节（32.74 KB）**，`no leaks found`。
+
 ### 3.3 工作区测试汇总
 
-`cargo test --workspace --locked --offline --no-fail-fast`，退出码 **0**，73 s。逐 result 行：
+`cargo test --workspace --locked --offline --no-fail-fast`，退出码 **0**，73 s。以下按日志中 `Running …` / `Doc-tests` 与其后 `test result:` **逐行配对**抄录，crate 归属取自日志 `target\debug\build\<crate>\` 目录名（非按顺序推测）：
 
-| passed | failed | ignored | 归属 |
-|---|---|---|---|
-| 9 | 0 | 0 | core-updater |
-| 20 | 0 | 0 | — |
-| 45 | 0 | 0 | — |
-| 26 | 0 | 0 | — |
-| 0 | 0 | 1 | — |
-| 24 | 0 | 0 | — |
-| 7 | 0 | 0 | — |
-| 6 | 0 | 0 | — |
-| 1 | 0 | 1 | — |
-| 10 | 0 | 0 | — |
-| 69 | 0 | 6 | — |
-| 0 | 0 | 11 | 需 `PC07_XRAY_BIN` |
-| 0 | 0 | 11 | 需 `PC07_XRAY_BIN` |
-| 29 | 0 | 0 | — |
-| **125** | 0 | **1** | **runtime-host lib** |
-| 0 | 0 | 1 | runtime-host 集成 |
-| 21 | 0 | 5 | plugin-xray（52 s） |
+| # | passed | failed | ignored | crate | 目标（日志原文） |
+|---|---|---|---|---|---|
+| 1 | 9 | 0 | 0 | core-ir | `unittests src\lib.rs` |
+| 2 | 20 | 0 | 0 | core-ir | `tests\contracts\ir.rs`（跨 crate 契约） |
+| 3 | 45 | 0 | 0 | core-updater | `unittests src\lib.rs` |
+| 4 | 26 | 0 | 0 | engine-scheduler | `unittests src\lib.rs` |
+| 5 | 0 | 0 | 1 | engine-scheduler | `tests\real_scheduler.rs`（静态忽略） |
+| 6 | 24 | 0 | 0 | pcryoxy-app | `unittests src\lib.rs` |
+| 7 | 0 | 0 | 0 | pcryoxy-app | `unittests src\main.rs`（无测试代码） |
+| 8 | 7 | 0 | 0 | pcryoxy-daemon | `unittests src\lib.rs` |
+| 9 | 0 | 0 | 0 | pcryoxy-daemon | `unittests src\main.rs`（无测试代码） |
+| 10 | 6 | 0 | 0 | pcryoxy-daemon | `tests\lifecycle.rs` |
+| 11 | 0 | 0 | 0 | pcryoxy-daemon | `tests\linux_abi_smoke.rs`（非 Linux 目标，空） |
+| 12 | 1 | 0 | 1 | pcryoxy-daemon | `tests\thin_client.rs` |
+| 13 | 10 | 0 | 0 | plugin-sdk | `unittests src\lib.rs` |
+| 14 | 69 | 0 | 6 | plugin-xray | `unittests src\lib.rs` |
+| 15 | 0 | 0 | 11 | plugin-xray | `tests\core_control.rs`（需 `PC07_XRAY_BIN`） |
+| 16 | 0 | 0 | 11 | plugin-xray | `tests\local_interop.rs`（需 `PC07_XRAY_BIN`） |
+| 17 | 0 | 0 | 0 | protocol-parser | `unittests src\lib.rs` |
+| 18 | 29 | 0 | 0 | protocol-parser | `tests\parser.rs` |
+| 19 | **125** | 0 | **1** | **runtime-host** | **`unittests src\lib.rs`** |
+| 20 | 0 | 0 | 1 | runtime-host | `tests\windows_core.rs`（需 `PC07_XRAY_BIN`） |
+| 21 | 21 | 0 | 5 | secure-store | `unittests src\lib.rs`（50.09 s，密钥 provisioning 类用例） |
+| 22–31 | 0 | 0 | 0 | 10 个 crate | Doc-tests ×10（core_ir / core_updater / engine_scheduler / pcryoxy_app / daemon_server / plugin_sdk / plugin_xray / protocol_parser / runtime_host / secure_store，均无文档测试） |
 
 **合计 0 failed。** 与本次相关的 `runtime-host` lib 为 **125 passed / 1 ignored**，与首次回执一致。
+
+> **口径说明**：多行 `0 passed` 属正常——`main.rs` 型二进制无测试代码、`linux_abi_smoke` 在 Windows 上为空、Doc-tests 各 crate 均无文档测试。**「零通过」不等于「跳过」或「失败」**，与 [7/7] 前两段「零提交」同属需与「真的扫过/真的跑过」分开表述的情形。
 
 ## 四、`runtime-host` 忽略项全清单（本包 2 项）
 

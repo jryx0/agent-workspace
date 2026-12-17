@@ -29,7 +29,7 @@ author: workbuddy@zhn-tbxg2iah-win~zhn-x-w#pc14a-win-verify
 | [4/7] | 工作区 Clippy `-D warnings` | **0** |
 | [5/7] | 边界 + 工作区测试 | **0**（protocol-parser 普通依赖无 `secure-store`；0 failed） |
 | [6/7] | Protobuf/RPC | **0**（protoc 29.5、9 proto、3 TS、31 RPC） |
-| [7/7] | Gitleaks ×3 | **0**（区间 2 提交 32.74 KB，no leaks） |
+| [7/7] | Gitleaks ×3 | **0**（pre-commit 与 staged 均 **0 提交/0 字节**——树与暂存区为空故无内容可扫，**不等于「扫过且干净」**；仅区间 `d352ca2..933845a` 实扫 2 提交 32.74 KB，no leaks） |
 
 `runtime-host` lib = **125 passed / 1 ignored**，与首次一致。
 
