@@ -97,31 +97,44 @@ else
   ALERT=1
 fi
 
-# 7. Latest handoff (project-scoped if --project given) + size check
+# 7. Latest handoff (project-scoped if --project given; prefers handoff/<project>/, falls back to legacy root)
+newest_md() {
+  local best="" f
+  for f in "$@"; do
+    [ -f "$f" ] || continue
+    case "$f" in
+      */archive/*|*/notes/*) continue ;;
+    esac
+    if [ -z "$best" ] || [ "$f" -nt "$best" ]; then
+      best="$f"
+    fi
+  done
+  printf '%s' "$best"
+}
+
 if [ -d "$SHARED/handoff" ]; then
   LATEST_HO=""
   if [ -n "$PROJECT" ]; then
-    LATEST_HO="$(ls -1t "$SHARED"/handoff/*"${PROJECT}"*.md 2>/dev/null | head -n 1 || true)"
+    [ -d "$SHARED/handoff/$PROJECT" ] && LATEST_HO="$(newest_md "$SHARED/handoff/$PROJECT"/*.md)"
     if [ -z "$LATEST_HO" ]; then
-      if [ "$(uname -s)" = Darwin ]; then
-        for handoff in "$SHARED"/handoff/*.md; do
-          [ -f "$handoff" ] || continue
-          if grep -qiE "^(project|项目):[[:space:]]*${PROJECT}" "$handoff" &&
-             { [ -z "$LATEST_HO" ] || [ "$handoff" -nt "$LATEST_HO" ]; }; then
-            LATEST_HO="$handoff"
-          fi
-        done
-      else
-        LATEST_HO="$(grep -liE "^(project|项目):[[:space:]]*${PROJECT}" "$SHARED"/handoff/*.md 2>/dev/null | xargs -r ls -1t 2>/dev/null | head -n 1 || true)"
-      fi
+      LATEST_HO="$(newest_md "$SHARED"/handoff/*"${PROJECT}"*.md)"
+    fi
+    if [ -z "$LATEST_HO" ]; then
+      for handoff in "$SHARED"/handoff/*.md; do
+        [ -f "$handoff" ] || continue
+        if grep -qiE "^(project|项目):[[:space:]]*${PROJECT}" "$handoff" &&
+           { [ -z "$LATEST_HO" ] || [ "$handoff" -nt "$LATEST_HO" ]; }; then
+          LATEST_HO="$handoff"
+        fi
+      done
     fi
   fi
-  [ -z "$LATEST_HO" ] && LATEST_HO="$(ls -1t "$SHARED"/handoff/*.md 2>/dev/null | head -n 1 || true)"
+  [ -z "$LATEST_HO" ] && LATEST_HO="$(newest_md "$SHARED"/handoff/*/*.md "$SHARED"/handoff/*.md)"
   if [ -n "$LATEST_HO" ]; then
     HO_BYTES="$(wc -c < "$LATEST_HO" | tr -d ' ')"
     HO_NOTE=""
     [ "$HO_BYTES" -gt 4096 ] && HO_NOTE=" [>4KB: read header/summary only]"
-    echo "LATEST_HANDOFF: $(basename "$LATEST_HO") (${HO_BYTES}B)${HO_NOTE}"
+    echo "LATEST_HANDOFF: ${LATEST_HO#"$SHARED"/handoff/} (${HO_BYTES}B)${HO_NOTE}"
   else
     echo "LATEST_HANDOFF: none"
   fi

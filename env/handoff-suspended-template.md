@@ -1,11 +1,11 @@
-# Handoff Summary & Suspended Task Templates (`env/handoff-suspended-template.md`, v3.0.1)
+# Handoff Summary & Suspended Task Templates (`env/handoff-suspended-template.md`, v4.0.2)
 
 > 配套规范：`global/rules.md#S3.4`。
-> **核心变化（v3.0）**：挂起任务统一维护在单一权威文件 `memory/suspended.md`，**不再在每份 handoff 中重复抄录挂起快照**；主 handoff 文件保持 ≤ 2 KB 摘要，超长日志/核查过程放 `handoff/notes/`。
+> **核心变化（v4.0.2）**：新 handoff 按项目存放于 `handoff/<project>/`（跨项目放 `handoff/global/`），主 handoff 文件保持 ≤ 2 KB 摘要，超长日志/核查过程放各项目独立的 `handoff/<project>/notes/`；挂起任务统一维护在单一权威文件 `memory/suspended.md`。
 
 ---
 
-## 1. Handoff Summary Template (`handoff/YYYY-MM-DD-<project>-<slug>-<device>.md`, <= 2KB)
+## 1. Handoff Summary Template (`handoff/<project>/YYYY-MM-DD-<slug>-<device>.md`, <= 2KB)
 
 ```markdown
 ---
@@ -20,13 +20,13 @@ status: done | handoff | blocked
 
 ## 1. Summary & Outcome
 - 做了什么（1-3 条核心结果）
-- 关键提交 / 产物链接（commit hash、`docs://` 或 `handoff/notes/...`）
+- 关键提交 / 产物链接（commit hash、`docs://` 或 `handoff/<project>/notes/...`）
 
 ## 2. Open Items / Next Steps
 - [ ] 待办 1（注明前置条件或责任方）
 
 ## 3. Risks & Notes
-- 若有详细排查记录/多轮审核，放 `handoff/notes/YYYY-MM-DD-<slug>.md` 并在此引用。
+- 若有详细排查记录/多轮审核，放 `handoff/<project>/notes/YYYY-MM-DD-<slug>.md` 并在此引用。
 ```
 
 ---

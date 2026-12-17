@@ -1,4 +1,4 @@
-> **Source**: `global/rules.md` spec volume (v4.0.0, synced with `rules.md`)
+> **Source**: `global/rules.md` spec volume (v4.0.2, synced with `rules.md`)
 > **Section**: `S2` (`S2.0`, `S2.0a`, `S2.0b`, `S2.1`, `S2.2`, `S2.3`)
 > **Trigger**: 新建目录、判断文件落点、接入新设备、重定位逻辑根、写入/提交 `~/.agent-docs` 或处理 `docs://` 引用时
 > **Authority**: 与 `rules.md` 同等效力，受 `R4` 保护；修订见 `[spec/governance.md#S9]`。
@@ -35,7 +35,7 @@
 - `global/`：`rules.md` 常驻总规范 + `spec/` 按需分卷。
 - `memory/`：`suspended.md`（挂起任务唯一权威表）、`org.md`、`projects/`（append-only）、`devices/`（设备与工具清单）、`archive/`（只读归档）。
 - `skills/`：共享技能唯一权威原件（通过 `env/install-skill.sh` 分发与校验）。
-- `handoff/`：交接摘要（≤2KB）与 `notes/`（长篇详证）、`archive/`。
+- `handoff/`：按项目分子目录存放交接摘要（`handoff/<项目>/`，≤2KB）与各自详证（`handoff/<项目>/notes/`），跨项目放 `handoff/global/`；根目录历史旧文件保持不动直至归档入 `handoff/archive/`。
 - `env/`：自检/同步/校验脚本（`startup-check.sh`、`git-sync.sh`、`proxy-check.sh`、`tools-scan.sh`、`rules-lint.sh`、`docs-filter.py` 等）、登记表（`agents.md`、`repos.md`、`toolchain.md`）与模板。
 - `keys-checklist.md`：本机 `config/` 密钥存在性清单（不含密钥值）。
 - `tmp/`：本机临时区（不入 Git，按 `agent/account/session` 隔离）。
