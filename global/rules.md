@@ -1,4 +1,4 @@
-# Multi-Device Multi-Agent Collaboration Rules (v4.0.0, 2026-12-17)
+# Multi-Device Multi-Agent Collaboration Rules (v4.0.1, 2026-12-17)
 
 > 适用范围：跨设备（Windows / Linux / Android-Termux / 移动只读端）多 Agent 协同。
 > 唯一权威原件：`~/.agent-shared/global/rules.md` 及其分卷 `global/spec/*.md`（详见 `[spec/governance.md#S9]`）。
@@ -140,6 +140,7 @@
 - **S5.2a 首次接入必由人类指定**：新设备首次接入时，Agent 须主动询问并由人类明确指定该设备是否使用代理（本机代理或直连），登记至 `memory/devices/_devices.md` 的「代理策略」列与设备档案；未确认前不得自行推断、开启或声明直连/代理策略。
 - **S5.2b 启用代理的设备**：推送/访问 GitHub 及境外服务时**首选人类指定的本机常驻代理**（Git 仅按 URL 为 `github.com` 配代理，**禁止设置全局 `http.proxy`/`https.proxy`** 以免影响 Gitee 直连）；代理端口不可达即停手提示人类启动代理软件，禁止用会话临时代理绕过。
 - **S5.2c 不使用代理（直连）的设备**：不使用代理，在各 Git 克隆内声明 `git config --local agent.backupDirect true` 并记入 `_devices.md` 与设备档案；`env/proxy-check.sh` 据此跳过代理端口探测并校验无冲突代理配置。
+- **S5.2d 人类显式变更与当次覆盖**：人类可随时显式指令变更任意设备的常驻代理策略（启用代理 ↔ 直连），Agent 按指令同步更新 `_devices.md`、设备档案与对应 Git 配置（`agent.backupDirect` 或按 URL 代理）；人类亦可在单次会话/任务中显式指定「本次使用/不使用代理」，仅对当次生效、不改持久化登记与全局 Git 配置（无人类当次显式指令时，Agent 仍严禁自行切换或用临时代理绕过；若当次需与 `env/git-sync.sh` 默认持久化策略反向，须由人类确认后处理）。
 
 ---
 
