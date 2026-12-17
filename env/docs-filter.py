@@ -9,7 +9,7 @@ Reports path and rule name only; never prints matched content.
 
   docs-filter.py --root ~/.agent-docs                     # working tree
   docs-filter.py --root ~/.agent-docs --staged            # index, before commit
-  docs-filter.py --root ~/.agent-docs --ref origin/main   # before Drive distribution
+  docs-filter.py --root ~/.agent-docs --ref origin/main   # before remote push
   docs-filter.py --root ~/.agent-docs --pair <payload>::<target-rel-path> [--pair ...]   # relay batch
   docs-filter.py --root ~/.agent-docs --bootstrap         # ignore list, .gitignore lines, local-private/, hook
 Exit: 0 pass, 1 violations, 2 usage or environment error.

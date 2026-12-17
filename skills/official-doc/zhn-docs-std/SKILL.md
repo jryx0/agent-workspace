@@ -10,7 +10,7 @@ metadata:
 
 # zhn-docs-std — `~/.agent-docs` 命名与归档规范 (v2.0.0)
 
-> 上位规范：`~/.agent-shared/global/rules.md` (v3.1, `[spec/layout.md#S2.3]`, `R3`)。
+> 上位规范：`~/.agent-shared/global/rules.md` (v4.0, `[spec/layout.md#S2.3]`, `R3`)。
 > **纯规范技能**：只产出命名与路径决策，**不直接执行文件读写、移动、删除或全盘目录扫描**。
 
 ## D1. 适用范围与按角色豁免

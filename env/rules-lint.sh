@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# env/rules-lint.sh — global/rules.md (v3.1) 与 global/spec/*.md 自动化只读校验
+# env/rules-lint.sh — global/rules.md (v4.0) 与 global/spec/*.md 自动化只读校验
 #
 # 用法：bash ~/.agent-shared/env/rules-lint.sh
 # 校验项（global/spec/governance.md#S9.3）：
@@ -203,7 +203,7 @@ fi
 
 echo "---"
 if [ "$FAIL" -eq 0 ]; then
-  echo "ALL LINT CHECKS PASSED (v3.1)"
+  echo "ALL LINT CHECKS PASSED (v4.0)"
   exit 0
 else
   echo "LINT FAILED — fix items above before committing."

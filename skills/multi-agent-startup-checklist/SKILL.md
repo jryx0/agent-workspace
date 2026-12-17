@@ -1,11 +1,11 @@
 ---
 name: multi-agent-startup-checklist
-description: "多 Agent 开工前档位判定与自检入口指针，指向 global/rules.md (v3.1) 与 env/startup-check.sh。"
+description: "多 Agent 开工前档位判定与自检入口指针，指向 global/rules.md (v4.0) 与 env/startup-check.sh。"
 agent_created: true
-version: 3.1.0
+version: 4.0.0
 ---
 
-# Multi-Agent Startup Pointer (v3.1)
+# Multi-Agent Startup Pointer (v4.0)
 
 权威规范：`~/.agent-shared/global/rules.md`（不在此复述正文）。
 

@@ -1,8 +1,8 @@
-# Multi-Device Multi-Agent Collaboration Rules (v3.1.0, 2026-12-16)
+# Multi-Device Multi-Agent Collaboration Rules (v4.0.0, 2026-12-17)
 
 > 适用范围：跨设备（Windows / Linux / Android-Termux / 移动只读端）多 Agent 协同。
 > 唯一权威原件：`~/.agent-shared/global/rules.md` 及其分卷 `global/spec/*.md`（详见 `[spec/governance.md#S9]`）。
-> 变更历史：`memory/archive/2026-12-rules-v3.0-changelog.md`、`memory/archive/2026-11-rules-v3.0-changelog.md` 与 `memory/archive/rules-changelog.md`。
+> 变更历史：`memory/archive/2026-12-rules-v4.0-changelog.md`、`memory/archive/2026-12-rules-v3.0-changelog.md`、`memory/archive/2026-11-rules-v3.0-changelog.md` 与 `memory/archive/rules-changelog.md`。
 
 ---
 
@@ -10,7 +10,7 @@
 
 ### S0.1 Injection & Fallback
 - **S0.1a** 注入通道两层：平台全局指令（L1，见 `env/execution-enforcement.md#L1`）与项目 `AGENTS.md`/`CODEBUDDY.md` 首部指针（见 `env/project-AGENTS-hook.md`）。各通道只放短指针与 `R1-R5`，禁止复制规范正文。
-- **S0.1b** 上下文已含本规范指针时，不重复加载；若读不到本文件，尝试 `~/` 等价路径仍失败时，**立即停止一切写操作并报告人类**，不得自建目录或自创规则。云端先按 `[spec/cloud-agent.md#S5.4a]` 使用 Drive 等价路径；逻辑根经人类重定位的设备按 `[spec/layout.md#S2.0a]` 解析 `~/`。
+- **S0.1b** 上下文已含本规范指针时，不重复加载；若读不到本文件，尝试 `~/` 等价路径仍失败时，**立即停止一切写操作并报告人类**，不得自建目录或自创规则。逻辑根经人类重定位的设备按 `[spec/layout.md#S2.0a]` 解析 `~/`。
 - **S0.1c** `~/source/` 下每个标准 Git 项目首部均须挂接全局规范；未挂接记入 `memory/projects/<项目>.md` 并提醒人类，不得擅自改写项目规则文件（无代码仓项目豁免见 `[spec/projects.md#S7.1]`）。
 
 ### S0.2 Session Tiers (T0 / T1 / T1.5 / T2)
@@ -46,7 +46,6 @@
 | 新增项目登记、无 Git 仓/非 `~/source` 项目边界 | 共享仓不同步项目代码；无仓项目禁建占位目录 | `[spec/projects.md#S7]` |
 | 跨项目通用编码与交付底线（编码/行尾/实测/锁文件/契约） | UTF-8 无 BOM+LF；禁目测过关；锁文件同步；契约先审 | `[spec/projects.md#S7.2]` |
 | 规范修订、裁决机制、编号映射与 `rules-lint.sh` 校验 | 仅仓库所有者批准修订；提交前须过 lint | `[spec/governance.md#S9]` |
-| 云端 Agent 协同开发、Git 分支/Drive 视图与 `cloud-inbox/` 接力 | 开工前须先提醒并获人类明确确认当前无其他 Agent 并行修改目标 Git 仓或共享仓，确认后才继续；支持 `agent/<agent>/*` 分支/PR、Drive 只读视图与 `cloud-inbox/`；禁直推默认分支；终端实测审核后合流；`R1-R5` 不豁免 | `[spec/cloud-agent.md#S5.4]`；接力机另读 `[spec/cloud-relay.md#S5.4d]` |
 
 ### S0.5 Self-Check Discipline
 - **S0.5a** T2 写操作、改配置、装依赖或 Git 写操作前，首条回复须含紧凑自检简报（`S8.4`），简报后可直接继续。
@@ -107,7 +106,7 @@
   - 同机 Git 写操作（commit/pull/push）先取文件锁 `~/.agent-tools/run/git.lock`（等待超 60 秒中止并报告人类）。
 - **S3.5b 全局安装禁令**：严格遵守 `R2`，细则见 `[spec/toolchain.md#S4.4]` 与 `[spec/toolchain.md#S4.5]`。
 - **S3.5c 认领与防撞（项目 + 任务ID）**：
-  - 认领前必查 `memory/suspended.md` 与 `memory/projects/<项目>.md` 任务登记节（按任务 ID 检索全文件）；已有 `doing`/`open` 或 `suspended` 一律不得开工（无论认领者是否为自己）；唯一例外：终端认领行显式委派已启用云端协同产出时，云端可在委派范围内开工（`[spec/cloud-agent.md#S5.4a]`）。
+  - 认领前必查 `memory/suspended.md` 与 `memory/projects/<项目>.md` 任务登记节（按任务 ID 检索全文件）；已有 `doing`/`open` 或 `suspended` 一律不得开工（无论认领者是否为自己）。
   - 认领追加状态行（任务ID、认领者、分支/worktree、时间），完成或放弃追加收尾行，禁改旧行。
   - 跨设备并发认领竞态：若 `git pull --rebase` 后发现已被他人先认领，立即停手报告人类（fail-closed）。
 - **S3.5d 人类操作优先**：遵守 `R3`，修改项目本地目录前若检测到未提交改动或活跃进程，先确认是否人类/他会话占用。
@@ -130,12 +129,17 @@
 
 ---
 
-## S5. Git Sync & Backup
+## S5. Git Sync & Network Proxy
 
 ### S5.1 Git Dual-Remote Sync (Mandatory for `~/.agent-shared`)
-- **S5.1a 双远端**：`origin` = Gitee（主库，直连，唯一拉取源），`backup` = GitHub（备份库，仅在 `git config` 按 URL 走本机代理，**禁止设置全局 `http.proxy`/`https.proxy`**）。设备级例外：经人类裁定可直连 GitHub 的设备，在各克隆内声明 `git config --local agent.backupDirect true` 并记入设备档案；未声明一律按代理基线核对，Agent 不得自行声明或据系统、协议推断。
+- **S5.1a 双远端**：`origin` = Gitee（主库，直连，唯一拉取源），`backup` = GitHub（备份库，代理策略按 `S5.2` 与 `memory/devices/_devices.md` 执行）。
 - **S5.1b 拉取与推送**：拉取统一 `git pull --rebase origin main`；推送统一执行 `bash ~/.agent-shared/env/git-sync.sh`（自动先跑 `env/proxy-check.sh` 核对代理与双远端状态，异常即停并报告人类，**禁止用会话级临时代理绕过**；核对通过后依次推 `origin` 与 `backup`）。
 - **S5.1c 提交纪律**：仅 `git add` 自己本次改动的文件，严禁 `git add -A` / `git add .`（防卷入他人未提交改动或敏感文件）。commit 署名带 `by <agent>@<device>[~<account>]`。共享仓修改后 10 分钟内 commit + `git sync`。
+
+### S5.2 Network Proxy Policy
+- **S5.2a 首次接入必由人类指定**：新设备首次接入时，Agent 须主动询问并由人类明确指定该设备是否使用代理（本机代理或直连），登记至 `memory/devices/_devices.md` 的「代理策略」列与设备档案；未确认前不得自行推断、开启或声明直连/代理策略。
+- **S5.2b 启用代理的设备**：推送/访问 GitHub 及境外服务时**首选人类指定的本机常驻代理**（Git 仅按 URL 为 `github.com` 配代理，**禁止设置全局 `http.proxy`/`https.proxy`** 以免影响 Gitee 直连）；代理端口不可达即停手提示人类启动代理软件，禁止用会话临时代理绕过。
+- **S5.2c 不使用代理（直连）的设备**：不使用代理，在各 Git 克隆内声明 `git config --local agent.backupDirect true` 并记入 `_devices.md` 与设备档案；`env/proxy-check.sh` 据此跳过代理端口探测并校验无冲突代理配置。
 
 ---
 
@@ -162,12 +166,12 @@
   `Tier: T2 (<依据>) | Rules: <实际版本> | Identity: <agent>@<device>~<account>`
   `Sync/Lock: <clean|dirty|locked> | Tools: <check结论> | Suspended: <当前项目/全局挂起数与ID>`
   `Claim/Handoff: <认领状态 + 已读handoff> | Alerts: <异常项或none>`
-  （新设备/新账号/新 Agent 首次接入须在同条输出按 `[spec/accounts.md#S3.8]` 提示人类定名账号标识并询问是否虚机。）
+  （新设备/新账号/新 Agent 首次接入须在同条输出按 `[spec/accounts.md#S3.8]` 提示人类定名账号标识、询问是否虚机，并按 `S5.2a` 询问该设备是否使用代理。）
 - **S8.5 推送前代理核对**：`proxy-check.sh` 已内置于 `env/git-sync.sh` 首步，**开机自检不重复跑联网代理探测**；仅在执行 `git sync` 推送前自动校验。
 
 ---
 
 ## S9. Governance
 
-> 细则与 v2.x → v3.0 编号对照表见 `[spec/governance.md#S9]`。
+> 细则与 v2.x → v3.x / v4.0 编号对照表见 `[spec/governance.md#S9]`。
 > 人类用户初始化清单（非 Agent 必读）见 `env/human-setup-checklist.md`。
