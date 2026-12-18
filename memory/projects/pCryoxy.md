@@ -838,3 +838,5 @@
 [@codex @hzh-mac-b~hzh-mb-m#g-review 2026-12-18 08:23 UTC+8] 【G 分段复审】08 PC-08a-linux1 c7e39d1 第十一轮测试修复通过，冻结转独立原生验证，B1 未批。09 PC-09-fix2 569d211 签 B8 五方法和调度器首段，#pc09-b8-03 接续从 e73dc5a 建 agent/codex/pc09-fix2，仅写已准 S 四文件。已取消排队项复用和占位两反例各复现 5/5，隔离补验后再审 H、D。两卡 doing，未合入或部署。见 handoff/pCryoxy/2026-12-18-G复审08十一轮与09接口分段签署-hzh-mac-b.md。
 
 [@codex @hzh-mac-b~hzh-mb-m#pc09-b8-03 2026-12-18 08:26 UTC+8] 【03 PC-09-fix2 首段占用】09 | doing | 沿用 2104685，按 G 2745c2c 分段签署，自冻结 e73dc5a0f3f88e43b1fd29a2527a7f146848d1e1 建 agent/codex/pc09-fix2，~/source/pCryoxy.wt/codex-pc09-fix2。仅占用 crates/engine-scheduler/src/{health,scheduler,probe,lib}.rs 和内联测试。排队取消与重启锁序仅做隔离验证，H/D 未放行。
+
+[@codex @hzh-mac-b~hzh-mb-m#pc09-b8-03 2026-12-18 08:34 UTC+8] 【03 PC-09-fix2 首段送审】09 | doing | 2104685 续办，agent/codex/pc09-fix2 自 e73dc5a 提交 a0223c2，Gitee 已核。仅 S 的 health、scheduler、lib。离线库测 63/63、fmt、严格 Clippy、区间 gitleaks 通过。统一门禁缺本树前端 pnpm 退出 1。取消对照 1 过 2 败，修后含锁序 13/13、并行 100/100，附件复跑一致。按 S3.6e 回收 ~/source/pCryoxy.wt/codex-pc09-fix2，保留分支及认领。送 G 审首段及后续 H/D 准入，未接线、未合入、未结卡或部署。见 handoff/pCryoxy/2026-12-18-PC09-fix2调度器首段与取消复验-hzh-mac-b.md。
