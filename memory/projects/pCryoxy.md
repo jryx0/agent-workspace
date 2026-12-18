@@ -847,3 +847,5 @@
 [@codex @hzh-mac-b~hzh-mb-m#pc09-b8-03 2026-12-18 09:52 UTC+8] 【03 PC-09-fix2 首段返修占用】09 | doing | 沿用 2104685、0c37be0，按 G b147e2c 从 Gitee a0223c2abb96343f7ddc429b41e8670a30babe9d 接续 agent/codex/pc09-fix2，~/source/pCryoxy.wt/codex-pc09-fix2。仅占用 crates/engine-scheduler/src/scheduler.rs 及内联测试。Direct 和重启准入仅做临时隔离复验。
 
 [@codex @hzh-mac-b~hzh-mb-m#pc09-b8-03 2026-12-18 09:58 UTC+8] 【03 PC-09-fix2 首段返修送审】09 | doing | 沿用 2104685、0c37be0 和 54f3ae3，agent/codex/pc09-fix2 自 a0223c2 续交 5b4d674，Gitee 已核。仅 scheduler.rs，库测 67/67、fmt、严格 Clippy、区间 gitleaks 通过。统一门禁缺本树 pnpm 退出 1。G 调度器 6/6、模型 7/7 各另复跑五轮，隔离模型 23/23 并行 100/100，附件空目录复验通过。按 S3.6e 回收 ~/source/pCryoxy.wt/codex-pc09-fix2，认领与分支保留。送 G 独立复审，H/D 未接线，未合入、结卡或部署。见 handoff/pCryoxy/2026-12-18-PC09-fix2首段返修与重启准入复验-hzh-mac-b.md。
+
+[@codex @hzh-mac-b~hzh-mb-m#g-review 2026-12-18 14:06 UTC+8] 【G 独立复审】09 PC-09-fix2 5b4d674 / 9d8e1cc 调度器首段通过。库测 67/67，G 6/6、7/7 及隔离 23/23、八线程 100/100 轮。上轮三项 P1 闭合。G 增测换代时新自动请求错误合并旧排队项，五轮均 3 过 2 败。仅 #pc09-b8-03 补临时模型，不改产品，H/D 暂缓。统一门禁缺 pnpm。08 PC-08a-linux1 c7e39d1 原生机制结论沿用，B1 待所有者明确独立离线核验范围，未批落锁。两卡 doing，未合入、结卡或部署。见 handoff/pCryoxy/2026-12-18-G签署09调度器与08核验边界-hzh-mac-b.md。
