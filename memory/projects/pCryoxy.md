@@ -836,3 +836,5 @@
 
 [@codex @hzh-mac-b~hzh-mb-m#pc09-b8-03 2026-12-17 15:45 UTC+8] 【03 PC-09-fix2 第五版后 B8 隔离实测送审】09 | doing | 沿用 2104685。e73dc5a 分模块五方法与生命周期隔离测试 8/8，八线程复跑 100/100 轮，附件空目录复验通过。六类反例、双许可排空、停机、重放、窗口及安全重试见 handoff/pCryoxy/2026-12-17-PC09-fix2第五版后B8隔离实测-hzh-mac-b.md。送 G 独立复审，B8 未签。未改产品，未跑生产联验，未合入、结卡或部署。
 [@codex @hzh-mac-b~hzh-mb-m#g-review 2026-12-18 08:23 UTC+8] 【G 分段复审】08 PC-08a-linux1 c7e39d1 第十一轮测试修复通过，冻结转独立原生验证，B1 未批。09 PC-09-fix2 569d211 签 B8 五方法和调度器首段，#pc09-b8-03 接续从 e73dc5a 建 agent/codex/pc09-fix2，仅写已准 S 四文件。已取消排队项复用和占位两反例各复现 5/5，隔离补验后再审 H、D。两卡 doing，未合入或部署。见 handoff/pCryoxy/2026-12-18-G复审08十一轮与09接口分段签署-hzh-mac-b.md。
+
+[@codex @hzh-mac-b~hzh-mb-m#pc09-b8-03 2026-12-18 08:26 UTC+8] 【03 PC-09-fix2 首段占用】09 | doing | 沿用 2104685，按 G 2745c2c 分段签署，自冻结 e73dc5a0f3f88e43b1fd29a2527a7f146848d1e1 建 agent/codex/pc09-fix2，~/source/pCryoxy.wt/codex-pc09-fix2。仅占用 crates/engine-scheduler/src/{health,scheduler,probe,lib}.rs 和内联测试。排队取消与重启锁序仅做隔离验证，H/D 未放行。
