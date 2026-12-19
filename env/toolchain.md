@@ -82,6 +82,7 @@
 2026-12-05 14:16 UTC+8 | hzh-mac-b | 安装 | Python 3.11.18 | 官方Release | codex@hzh-mac-b~hzh-mb-m | Astral 可移植构建，校验 SHA-256，落在 ~/.agent-tools/bin。https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.11.18%2B20261201-aarch64-apple-darwin-install_only.tar.gz
 2026-12-05 14:16 UTC+8 | hzh-mac-b | 安装 | Node.js 24.22.3 LTS / npm 11.19.1 | 官方Release | codex@hzh-mac-b~hzh-mb-m | 校验 SHA-256，落在 ~/.agent-tools/bin，npm 缓存使用工具区。https://nodejs.org/dist/v24.22.3/node-v24.22.3-darwin-arm64.tar.gz
 2026-12-05 14:16 UTC+8 | hzh-mac-b | 安装 | gitleaks 8.30.1 | 官方Release | codex@hzh-mac-b~hzh-mb-m | 校验 SHA-256，落在 ~/.agent-tools/bin。配置全局链式 pre-commit；补扫 8974360..4454d6b 未发现泄漏。https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_darwin_arm64.tar.gz
+2026-12-19 11:25 UTC+8 | zhn-tbxg2iah-win | 安装（工具区二进制，非全局） | sccache 0.21.0 | 官方Release | antigravity@zhn-tbxg2iah-win~zhn-x-w | pCryoxy PC-00-build-opt1 人类批准，https://github.com/mozilla/sccache/releases/download/v0.21.0/sccache-v0.21.0-x86_64-pc-windows-msvc.zip，SHA-256 1a2b19e68170ce500784a9d252c2a63eeca37fe5649bccb6a6bc681072241a34，解压至 ~/.agent-tools/bin/sccache.exe（`--version` 报 `sccache 0.21.0`），并在 CARGO_HOME/config.toml 配置 rustc-wrapper、incremental=false、SCCACHE_DIR=~/.agent-tools/cache/sccache 及内置 rust-lld.exe
 ```
 
 ## Sec 6. Device Inventory Index
