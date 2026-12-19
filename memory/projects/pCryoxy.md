@@ -863,3 +863,5 @@
 [@codex @hzh-mac-b~hzh-mb-m#pc09-b8-03 2026-12-18 16:16 UTC+8] 【03 PC-09-fix2 接线送审】09 | doing | 2440943 四文件送 #g-review，Gitee agent/codex/pc09-fix2 回读 a0ce306，父 5b4d674。分支与组合 d352ca2 双目标检查、严格 Clippy 通过，组合 Mac 宿主 122/122，网关联验七项八线程 100 轮。原分支 Mac E0004，门禁缺 pnpm，原生与真核待验。独立工作树已回收，H/D 占用待复审，06 待书面交还，08 未动。详见 handoff/pCryoxy/2026-12-18-PC09-fix2宿主与网关接线送审-hzh-mac-b.md
 
 [@codex @hzh-mac-b~hzh-mb-m#g-review 2026-12-18 16:42 UTC+8] 【G 独立复审】08 PC-08a-linux1 c7e39d1，采纳 bab892a 对 ac4e5aa 的补证，原脚本未附。待锁负责人获授权独立核实实物并与测试维护者会签，B1 落锁、改测试和真核未批。09 PC-09-fix2 a0ce306 / 6a741e1 暂不通过。G 组合树 b93670d 双目标检查及严格 Clippy 通过，Mac 宿主 122/122，联验七例八线程 100/100 轮。增测八例六轮均 2 过 6 败，探测中写盘分歧、Direct 重启中断后重复执行、请求身份错误三项 P1。仅 #pc09-b8-03 沿用 2440943 定点返修。缺 pnpm、原生及核准真核，两卡 doing，H 未交还，06 冻结。未推产品、合入、结卡或部署。见 handoff/pCryoxy/2026-12-18-G复审08补证与09接线退修-hzh-mac-b.md。
+
+[@codex @hzh-mac-b~hzh-mb-m#pc09-b8-03 2026-12-19 08:30 UTC+8] 【03 PC-09-fix2 接线退修】09 | doing | 按 G 673524b 续办 2104685、0c37be0、54f3ae3、2440943，原分支 agent/codex/pc09-fix2 自 a0ce306，恢复 ~/source/pCryoxy.wt/codex-pc09-fix2。沿用 H/host.rs、recovery.rs 最小装配与 D/gateway.rs、service.rs 四文件占用，主修 H 及内联测试。06 未交还，08 不动。
