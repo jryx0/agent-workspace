@@ -32,6 +32,7 @@
 | rclone | 任意 | 可选 | 按任务授权访问云存储；本机冷备仍由 NAS 独占 | 官方 Release |
 | docker | 任意 | 可选 | 容器化开发 | 官方 Docker Desktop |
 | ffmpeg | 任意 | 可选 | 音视频处理 | 官方 Release / 包管理器 |
+| uv | >= 0.14 | 可选 | PEP 723 单文件 Python 脚本运行（geo-sleuth 自检等） | 官方 GitHub Release（校验 sha256） |
 
 ## Sec 3. Source Types
 
@@ -97,3 +98,5 @@
 2026-12-09 | hzh-mac-b | 安装（Agent 工具区及项目本地） | rustup 1.29.3 / Rust 1.100.0（cargo、rustfmt、Clippy） / pnpm 12.21.0 | 官方发布与锁文件 | codex@hzh-mac-b~hzh-mb-m | PC-21a，官方 SHA-256 核验，现有 Node 复用；Rust 与包缓存限工具区，前端依赖限项目本地。
 
 2026-12-09 | hzh-mac-b | 安装（Agent 工具区） | protoc 29.5 macOS arm64 | 官方 Release | codex@hzh-mac-b~hzh-mb-m | PC-21a B-1。`protoc-29.5-osx-aarch_64.zip` 官方发布大小 2,291,540 字节，归档校验与版本验证通过。本地观察 SHA-256 `aa477156c4fe72117a5b81618fe09c12f2ff19cc58a99c85c7b5696abfea66a4`（非官方摘要）。工具位于 `~/.agent-tools/bin/protoc-29.5-osx-aarch_64/bin/protoc`。
+
+2026-12-25 | zhn-tbxg2iah-win | 安装（工具区二进制，非全局） | uv 0.14.0 | 官方Release | workbuddy@zhn-tbxg2iah-win~zhn-x-w | 安装 geo-sleuth skill 后 doctor.py 自检需要；https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-pc-windows-msvc.zip，SHA-256 `4599e5fcab7f4eb1c1524c2ead0a95f825971b5d32015cdc22477193b4b7e27f` 与官方 `.sha256` 一致；解压单文件 `uv.exe` 至 `~/.agent-tools/bin/uv.exe`（`uv --version` = uv 0.14.0），工具区已在 PATH，未改全局 PATH；uv 缓存与 Python 安装目录限定 `~/.agent-tools/cache/workbuddy/uv`、`~/.agent-tools/runtimes/workbuddy/uv-python`；已 `tools-scan.sh --write` 刷新设备清单
