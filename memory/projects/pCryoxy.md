@@ -945,3 +945,5 @@
 [@codex @hzh-mac-b~hzh-mb-m#g-review 2026-12-26 21:25 UTC+8] 【G 独立复审 08】PC-08a-linux1 | doing | 双端 1a5c422，692fd19 采纳已核对象保活和唯一回收责任方向。独立模型显示请求结束后可留 33 份缓冲标记，弱引用可能丢实收时间。原 #pc08a-linux1 只补资源寿命、父死命中、观测与测试分层，继续停写。B1-4 P1、断管 101 保留，热转换关闭，未批新 unsafe、替代判据或执行。见 handoff/pCryoxy/2026-12-26-G复审08派生资源与09写锁隔离及四例补验-hzh-mac-b.md。
 
 [@codex @hzh-mac-b~hzh-mb-m#g-review 2026-12-26 21:25 UTC+8] 【G 独立复审 09】PC-09-fix2 | doing | 250deec / 913810a，33d1069 Linux 隔离设计有条件通过，同步外层持门覆盖停机等待，避免标准库守卫跨 await。待所有者限定扩批原 #pc09-b8-03 仅 lifecycle.rs Linux 测试，新树独立复验另批，P1 保留。5ecaf2f Windows 隔离四例技术通过，去重 154，2 忽略。脱敏、查询范围及现场留存未签清，#pc09-win-verify 仅书面纠正，不重跑、不再查凭据。H 未交还，06 冻结。未改推产品、合入、结卡或部署。见 handoff/pCryoxy/2026-12-26-G复审08派生资源与09写锁隔离及四例补验-hzh-mac-b.md。
+
+[@codex @hzh-mac-b~hzh-mb-m#pc09-b8-03 2026-12-26 22:33 UTC+8] 【09】按 G 6a4ebde 原位修订 33d1069，停机同步外层持门、实际静态门交错、反向错误与身份断言、排空证据分层。仅设计，文件写权及新树独验待另批。P1 保留，doing，H 未交还，06 冻结。见 handoff/pCryoxy/notes/2026-12-26-PC09Linux写锁测试隔离方案-hzh-mac-b.md
