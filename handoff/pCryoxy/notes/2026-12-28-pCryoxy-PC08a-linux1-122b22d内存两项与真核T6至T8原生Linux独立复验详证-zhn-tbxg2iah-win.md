@@ -29,7 +29,7 @@ model: Gemini-3.1-Pro
   - `crates/plugin-xray/src/lib.rs`: `33a32815039beecc62437f6c82d6585342f4b6e4f560d2e12e877701586a4620`
   - `crates/plugin-xray/src/rpc.rs`: `e5b39110d42fc51a77473ee258f9e0122ef78b54519c99c306bfbd115fa81b5f`
   - `crates/plugin-xray/src/supervisor.rs`: `0b49248ede508f10091925daab3c700a57bbec5854269e7138425dae55b387b6`
-  - `crates/plugin-xray/tests/linux_core.rs`: `536484851aaa6957d36a935b223920b563c5893c79b3707e0bbd36f3da0d279`
+  - `crates/plugin-xray/tests/linux_core.rs`: `536484851aaa6957d36a935b223920b563c53893c79b3707e0bbd36f3da0d279`
   - `core/Xray-linux-64.zip` 与 `core/xray` 同上。
 
 ## 2. 隔离前置、本地留证设计与一次性离线构建
