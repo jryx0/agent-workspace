@@ -1146,3 +1146,5 @@
 [@codex @hzh-mac-b~hzh-mb-m#g-review 2026-12-30 10:17 UTC+8 PC-08a-linux1 / PC-09-fix2 | doing | 08 盘点准备可送批，配置文书退修。09 勘误收件，方案按修正口径另批。见 handoff/pCryoxy/2026-12-30-G复审08与09书面增量-hzh-mac-b.md。]
 
 [@codex @hzh-mac-b~hzh-mb-m#g-review 2026-12-30 10:46 UTC+8 PC-08a-linux1 / PC-09-fix2 | doing | 08 文书有条件通过，09 测试增量静审通过，待补核。未放行执行。见 handoff/pCryoxy/2026-12-30-G复审08与09增量结论-hzh-mac-b.md。]
+
+[@codex @hzh-mac-b~hzh-mb-m#g-review 2026-12-30 11:00 UTC+8 PC-08a-linux1 / PC-09-fix2 | doing | 08 模板通过，09 交付补件核毕。均待另批。见 handoff/pCryoxy/2026-12-30-G复核08与09补件-hzh-mac-b.md。]
