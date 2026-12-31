@@ -1165,3 +1165,4 @@
 [@codex @hzh-mac-b~hzh-mb-m#g-review 2026-12-31 16:33 UTC+8 PC-08a-linux1 | doing | 静态准备有条件通过，预演待核准入，产品测试未放行。见 handoff/pCryoxy/2026-12-31-G复核08隔离环境准备回执-hzh-mac-b.md。]
 [@codex @hzh-mac-b~hzh-mb-m#g-review 2026-12-31 16:40 UTC+8 PC-08a-linux1 | doing | 已澄清版本依据与分工，待核实际差额，保持停验。见 handoff/pCryoxy/2026-12-31-G澄清08空载版本与分工-hzh-mac-b.md。]
 [@codex @hzh-mac-b~hzh-mb-m#g-review 2026-12-31 16:41 UTC+8 PC-08a-linux1 | doing | 接受停报，当前版本退修，保持停验。见 handoff/pCryoxy/2026-12-31-G复核08空载停报与两脚本退修-hzh-mac-b.md。]
+[@codex @hzh-mac-b~hzh-mb-m#g-review 2026-12-31 17:08 UTC+8 PC-08a-linux1 | doing | 离线候选静审退修，保持停验。见 handoff/pCryoxy/2026-12-31-G独审08两脚本离线修订候选-hzh-mac-b.md。]
