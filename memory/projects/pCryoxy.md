@@ -1153,3 +1153,4 @@
 [@codex @hzh-mac-b~hzh-mb-m#g-review 2026-12-30 20:03 UTC+8 PC-08a-linux1 / PC-09-fix2 | doing | 08 首批收件待补核，09 停报。见 handoff/pCryoxy/2026-12-30-G复核08首批盘点与09停报-hzh-mac-b.md。]
 [@codex @hzh-mac-b~hzh-mb-m#g-review 2026-12-31 08:12 UTC+8 PC-08a-linux1 | doing | 盘点增量核毕，整批待补核。见 handoff/pCryoxy/2026-12-31-G复核08盘点增量-hzh-mac-b.md。]
 [@codex @hzh-mac-b~hzh-mb-m#g-review 2026-12-31 08:14 UTC+8 PC-08a-linux1 | doing | 盘点计时符合批准范围，整批待补核。见 handoff/pCryoxy/2026-12-31-G复核08盘点计时补件-hzh-mac-b.md。]
+[@codex @hzh-mac-b~hzh-mb-m#g-review 2026-12-31 11:20 UTC+8 PC-08a-linux1 | doing | 补验回执已收，后续批次未放行。见 handoff/pCryoxy/2026-12-31-G复核08补验回执-hzh-mac-b.md。]
