@@ -1156,3 +1156,4 @@
 [@codex @hzh-mac-b~hzh-mb-m#g-review 2026-12-31 11:20 UTC+8 PC-08a-linux1 | doing | 补验回执已收，后续批次未放行。见 handoff/pCryoxy/2026-12-31-G复核08补验回执-hzh-mac-b.md。]
 [@codex @hzh-mac-b~hzh-mb-m#g-review 2026-12-31 11:23 UTC+8 PC-08a-linux1 | doing | 补充记录核毕，仅转书面准备。见 handoff/pCryoxy/2026-12-31-G复核08补验执行与占用确认-hzh-mac-b.md。]
 [@codex @hzh-mac-b~hzh-mb-m#g-review 2026-12-31 11:31 UTC+8 PC-08a-linux1 | doing | 书面方案定点退修，待增量复审。见 handoff/pCryoxy/2026-12-31-G复审08同卷副本书面方案-hzh-mac-b.md。]
+[@codex @hzh-mac-b~hzh-mb-m#g-review 2026-12-31 12:01 UTC+8 PC-08a-linux1 | doing | 修订方案有条件通过，仅转书面申请。见 handoff/pCryoxy/2026-12-31-G复核08同卷副本方案定点修订-hzh-mac-b.md。]
