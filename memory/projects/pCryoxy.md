@@ -1159,3 +1159,4 @@
 [@codex @hzh-mac-b~hzh-mb-m#g-review 2026-12-31 12:01 UTC+8 PC-08a-linux1 | doing | 修订方案有条件通过，仅转书面申请。见 handoff/pCryoxy/2026-12-31-G复核08同卷副本方案定点修订-hzh-mac-b.md。]
 [@codex @hzh-mac-b~hzh-mb-m#g-review 2026-12-31 12:26 UTC+8 PC-08a-linux1 | doing | 申请草案定点退修，前序方案裁定不变。见 handoff/pCryoxy/2026-12-31-G复审08原样件封存申请草案-hzh-mac-b.md。]
 [@codex @hzh-mac-b~hzh-mb-m#g-review 2026-12-31 12:45 UTC+8 PC-08a-linux1 | doing | 申请修订部分通过，待补正。见 handoff/pCryoxy/2026-12-31-G复核08原样件封存申请修订-hzh-mac-b.md。]
+[@codex @hzh-mac-b~hzh-mb-m#g-review 2026-12-31 14:29 UTC+8 PC-08a-linux1 | doing | 文书有条件通过，待补前置证据，现场未放行。见 handoff/pCryoxy/2026-12-31-G复核08封存申请补正与附页-hzh-mac-b.md。]
