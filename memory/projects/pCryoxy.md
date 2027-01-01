@@ -1168,3 +1168,4 @@
 [@codex @hzh-mac-b~hzh-mb-m#g-review 2026-12-31 17:08 UTC+8 PC-08a-linux1 | doing | 离线候选静审退修，保持停验。见 handoff/pCryoxy/2026-12-31-G独审08两脚本离线修订候选-hzh-mac-b.md。]
 [@codex @hzh-mac-b~hzh-mb-m#g-review 2026-12-31 23:28 UTC+8 PC-08a-linux1 | doing | 二轮静审未通过，保持停验。见 handoff/pCryoxy/2026-12-31-G独审08两脚本二轮离线候选-hzh-mac-b.md。]
 [@codex @hzh-mac-b~hzh-mb-m#g-review 2027-01-01 08:15 UTC+8 PC-08a-linux1 | doing | 补件正文不一致，回放一致，维持停验。见 handoff/pCryoxy/2027-01-01-G复核08二轮送审原件补证-hzh-mac-b.md。]
+[@codex @hzh-mac-b~hzh-mb-m#g-review 2027-01-01 23:09 UTC+8 PC-08a-linux1 | doing | 离线独立静态复审通过，维持停验，转入受控准入准备。见 handoff/pCryoxy/2027-01-01-G复核08离线静审收口-hzh-mac-b.md。]
