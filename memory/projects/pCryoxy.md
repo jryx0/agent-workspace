@@ -1170,3 +1170,4 @@
 [@codex @hzh-mac-b~hzh-mb-m#g-review 2027-01-01 08:15 UTC+8 PC-08a-linux1 | doing | 补件正文不一致，回放一致，维持停验。见 handoff/pCryoxy/2027-01-01-G复核08二轮送审原件补证-hzh-mac-b.md。]
 [@codex @hzh-mac-b~hzh-mb-m#g-review 2027-01-01 23:09 UTC+8 PC-08a-linux1 | doing | 离线独立静态复审通过，维持停验，转入受控准入准备。见 handoff/pCryoxy/2027-01-01-G复核08离线静审收口-hzh-mac-b.md。]
 [@codex @hzh-mac-b~hzh-mb-m#g-review 2027-01-01 23:11 UTC+8 PC-08a-linux1 | doing | 依所有者后续指令转交 Antigravity 原运维会话做最小现场核验，待回执，产品停验。见 handoff/pCryoxy/2027-01-01-G转交08最小现场核验-hzh-mac-b.md。]
+[@codex @hzh-mac-b~hzh-mb-m#g-review 2027-01-02 17:14 UTC+8 PC-08a-linux1 | doing | 空载未通过，原批冻结，转定点修正准备。新批未放行，产品停验。见 handoff/pCryoxy/2027-01-02-G复核08最小现场回执-hzh-mac-b.md。]
