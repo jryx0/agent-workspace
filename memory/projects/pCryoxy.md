@@ -1173,3 +1173,4 @@
 [@codex @hzh-mac-b~hzh-mb-m#g-review 2027-01-02 17:14 UTC+8 PC-08a-linux1 | doing | 空载未通过，原批冻结，转定点修正准备。新批未放行，产品停验。见 handoff/pCryoxy/2027-01-02-G复核08最小现场回执-hzh-mac-b.md。]
 [@codex @hzh-mac-b~hzh-mb-m#g-review 2027-01-02 17:31 UTC+8 PC-08a-linux1 | doing | 定点差异书面复核通过，原批冻结，新批未执行，产品停验。见 handoff/pCryoxy/2027-01-02-G复核08定点补正准备-hzh-mac-b.md。]
 [@codex @hzh-mac-b~hzh-mb-m#g-review 2027-01-02 18:41 UTC+8 PC-08a-linux1 | doing | 第二批空载未通过，保留冻结，转合并静态核对。新批未放行，产品停验。见 handoff/pCryoxy/2027-01-02-G复核08第二批现场回执-hzh-mac-b.md。]
+[@codex @hzh-mac-b~hzh-mb-m#g-review 2027-01-02 19:58 UTC+8 PC-08a-linux1 | doing | 合并候选待定点补证，原批冻结，新批未放行，产品停验。见 handoff/pCryoxy/2027-01-02-G复核08合并静态增量-hzh-mac-b.md。]
